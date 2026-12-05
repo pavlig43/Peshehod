@@ -5,6 +5,22 @@ It applies across projects and must not contain project-specific decisions.
 
 ## Skills
 
+### General Development / Specifications and Testing
+
+- `skills/implement-spec` — turns a written specification into scoped
+  implementation and independent verification. Read this skill for a multi-part
+  feature or when the user asks for separate coder and tester agents. It can
+  also work directly when delegation is unavailable or unnecessary.
+
+- `skills/spec-coder` — implements one scoped unit in production code
+  and reports the checks it actually ran. Read this skill for the coding role in
+  an `implement-spec` workflow or an explicit code-only task.
+
+- `skills/spec-tester` — derives tests from requirements, runs them,
+  and reports pass, fail, or a concrete blocker. Read this skill for independent
+  verification of a scoped change; use the existing Compose testing skill for
+  Compose-specific test patterns.
+
 ### App Marketing / Store Listing
 
 - `skills/aso/custom-product-pages` — plans alternate App Store product pages

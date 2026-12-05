@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 val PeshehodBlack = Color(0xFF0A0A0A)
@@ -25,6 +26,34 @@ private val DarkColors = darkColorScheme(
     onSecondary = PeshehodBlack,
     onBackground = PeshehodText,
     onSurface = PeshehodText,
+    primaryContainer = PeshehodGold.copy(alpha = 0.16f),
+    onPrimaryContainer = PeshehodGold,
+    secondaryContainer = PeshehodAmber.copy(alpha = 0.16f),
+    onSecondaryContainer = PeshehodAmber,
+    tertiary = EasyRoute,
+    onTertiary = PeshehodBlack,
+    tertiaryContainer = EasyRoute.copy(alpha = 0.16f),
+    onTertiaryContainer = EasyRoute,
+    surfaceVariant = PeshehodSurface,
+    onSurfaceVariant = Color(0xFFA9A8AE),
+    outline = Color(0xFF77767B),
+    outlineVariant = Color(0xFF343438),
+    surfaceDim = PeshehodBlack,
+    surfaceBright = PeshehodSurface,
+    surfaceContainerLowest = PeshehodBlack,
+    surfaceContainerLow = Color(0xFF141414),
+    surfaceContainer = PeshehodSurface,
+    surfaceContainerHigh = PeshehodSurface,
+    surfaceContainerHighest = Color(0xFF292929),
+    surfaceTint = PeshehodGold,
+    inverseSurface = PeshehodText,
+    inverseOnSurface = PeshehodBlack,
+    inversePrimary = Color(0xFF705D00),
+    error = HardRoute,
+    onError = PeshehodBlack,
+    errorContainer = HardRoute.copy(alpha = 0.16f),
+    onErrorContainer = HardRoute,
+    scrim = PeshehodBlack,
 )
 
 private val LightColors = lightColorScheme(
@@ -43,8 +72,17 @@ fun PeshehodTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        content = content,
-    )
+    val typography = peshehodTypography()
+    CompositionLocalProvider(
+        LocalSpacing provides PeshehodSpacing(),
+        LocalDimensions provides PeshehodDimensions(),
+        LocalDifficultyColors provides RouteDifficultyColors(),
+    ) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            typography = typography,
+            shapes = PeshehodShapes,
+            content = content,
+        )
+    }
 }

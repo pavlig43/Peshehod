@@ -9,7 +9,6 @@
 		A10000000000000000000001 /* iosApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* iosApp.swift */; };
 		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ContentView.swift */; };
 		A10000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Assets.xcassets */; };
-		A10000000000000000000004 /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = A90000000000000000000002 /* MapLibre */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,7 +23,7 @@
 		A30000000000000000000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A10000000000000000000004 /* MapLibre in Frameworks */);
+			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -70,7 +69,7 @@
 			buildRules = ();
 			dependencies = ();
 			name = iosApp;
-			packageProductDependencies = (A90000000000000000000002 /* MapLibre */);
+			packageProductDependencies = ();
 			productName = Peshehod;
 			productReference = A20000000000000000000005 /* Peshehod.app */;
 			productType = "com.apple.product-type.application";
@@ -91,7 +90,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (en, Base);
 			mainGroup = A40000000000000000000001;
-			packageReferences = (A90000000000000000000001 /* maplibre-gl-native-distribution */);
+			packageReferences = ();
 			productRefGroup = A40000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -146,9 +145,9 @@
 				DEVELOPMENT_TEAM = "";
 				FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)");
 				INFOPLIST_FILE = iosApp/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				MARKETING_VERSION = 0.1.0;
-				OTHER_LDFLAGS = ("$(inherited)", "-framework", Shared);
+				OTHER_LDFLAGS = ("$(inherited)", "-framework", Shared, "-lc++", "-lz", "-framework", CoreFoundation, "-framework", CoreGraphics, "-framework", CoreText, "-framework", Foundation, "-framework", ImageIO, "-framework", Metal, "-framework", QuartzCore);
 				PRODUCT_BUNDLE_IDENTIFIER = ru.pavlig43.peshehod;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -166,9 +165,9 @@
 				DEVELOPMENT_TEAM = "";
 				FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)");
 				INFOPLIST_FILE = iosApp/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				MARKETING_VERSION = 0.1.0;
-				OTHER_LDFLAGS = ("$(inherited)", "-framework", Shared);
+				OTHER_LDFLAGS = ("$(inherited)", "-framework", Shared, "-lc++", "-lz", "-framework", CoreFoundation, "-framework", CoreGraphics, "-framework", CoreText, "-framework", Foundation, "-framework", ImageIO, "-framework", Metal, "-framework", QuartzCore);
 				PRODUCT_BUNDLE_IDENTIFIER = ru.pavlig43.peshehod;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -184,21 +183,6 @@
 		A80000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A81000000000000000000003, A81000000000000000000004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		A90000000000000000000001 /* maplibre-gl-native-distribution */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution.git";
-			requirement = {kind = upToNextMajorVersion; minimumVersion = 6.25.1;};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		A90000000000000000000002 /* MapLibre */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A90000000000000000000001 /* maplibre-gl-native-distribution */;
-			productName = MapLibre;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A70000000000000000000001 /* Project object */;
 }

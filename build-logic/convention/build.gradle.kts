@@ -49,10 +49,6 @@ gradlePlugin {
             id = "peshehod.coroutines"
             implementationClass = "ru.pavlig43.peshehod.buildlogic.CoroutinesPlugin"
         }
-        register("koin") {
-            id = "peshehod.koin"
-            implementationClass = "ru.pavlig43.peshehod.buildlogic.KoinPlugin"
-        }
         register("ktor") {
             id = "peshehod.ktor"
             implementationClass = "ru.pavlig43.peshehod.buildlogic.KtorPlugin"

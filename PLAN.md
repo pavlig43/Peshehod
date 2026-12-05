@@ -45,11 +45,13 @@ Peshehod/
 ## Версии сборки
 
 - JDK 21;
-- Kotlin 2.4.10;
-- Compose Multiplatform 1.11.1;
-- AGP 9.3.1;
-- Gradle 9.7.1;
+- Kotlin клиента 2.4.21;
+- Compose Multiplatform 1.12.2;
+- AGP 9.4.1;
+- Gradle 9.8.2;
+- Detekt 2.0.0-alpha.6 и Compose Rules 0.6.8;
 - Android SDK 37.0;
+- iOS 15.5 или новее;
 - `targetSdk = 37`, `minSdk = 26`.
 
 Для SDK 37.0 применяется штатный `minorApiLevel = 0`. Строку `android.suppressUnsupportedCompileSdk` не добавляем.
@@ -75,7 +77,7 @@ feature/auth
 Основные библиотеки:
 
 - Compose Multiplatform и Material 3;
-- Navigation Compose;
+- Decompose;
 - Koin;
 - Ktor Client;
 - Room с bundled SQLite;
@@ -145,7 +147,7 @@ peshehod-photo-data     # фото
 
 ## Порядок работ
 
-1. Завершить Gradle Sync на AGP 9.3.1 и Gradle 9.7.1.
+1. Завершить Gradle Sync на AGP 9.4.1 и Gradle 9.8.2.
 2. Собрать Android APK и запустить его на `Pixel_9` с API 37.1.
 3. Добавить Dockerfile сервера.
 4. Расширить `compose.yaml`: `server`, `postgres`, два тома и проверки готовности.

@@ -1,0 +1,193 @@
+{
+  "version": "До разбивки Библиотеки — 06.11.2026",
+  "component": [
+    {
+      "id": "1f175390-7dec-8065-8008-bc08ccb37338",
+      "name": "Элемент выбора",
+      "main": "1f175390-7dec-8065-8008-bc08cca211d7",
+      "variant": true,
+      "props": {
+        "Вид": "Фильтр"
+      }
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc090ac4083a",
+      "name": "Карточка с фото",
+      "main": "1f175390-7dec-8065-8008-bc090a589dfe",
+      "variant": true,
+      "props": {
+        "Форма": "Большая"
+      }
+    },
+    {
+      "id": "a26b5cc0-8fba-80ba-8008-beaa2c8cdb58",
+      "name": "Комментарии",
+      "main": "a26b5cc0-8fba-80ba-8008-beaa2c70e5ec",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc089953f6b1",
+      "name": "Поиск",
+      "main": "1f175390-7dec-8065-8008-bc08994cbaab",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc0899c10724",
+      "name": "Сортировка",
+      "main": "1f175390-7dec-8065-8008-bc0899baeb0e",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc0899cd7968",
+      "name": "Место",
+      "main": "1f175390-7dec-8065-8008-bc0899c8102c",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc089981dcbb",
+      "name": "Путь",
+      "main": "1f175390-7dec-8065-8008-bc0899779eb6",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc089a0fdc1a",
+      "name": "Профиль",
+      "main": "1f175390-7dec-8065-8008-bc089a0996b6",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "c7310cce-89ac-8053-8008-bea18ee6a8c8",
+      "name": "Схема маршрута",
+      "main": "c7310cce-89ac-8053-8008-bea17b85f388",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc08cd142390",
+      "name": "Метка",
+      "main": "1f175390-7dec-8065-8008-bc08cd074ff8",
+      "variant": true,
+      "props": {
+        "Цвет": "Лёгкий"
+      }
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc08cd647f4b",
+      "name": "Пункт нижнего меню",
+      "main": "1f175390-7dec-8065-8008-bc08cd4bfff3",
+      "variant": true,
+      "props": {
+        "Состояние": "Выбран"
+      }
+    },
+    {
+      "id": "a26b5cc0-8fba-80ba-8008-beaa75f60a9a",
+      "name": "Действие маршрута",
+      "main": "a26b5cc0-8fba-80ba-8008-beaa75a8547e",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "c7310cce-89ac-8053-8008-bea17b8406c8",
+      "name": "Кнопка назад",
+      "main": "c7310cce-89ac-8053-8008-bea17b593dd6",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc0899b2482b",
+      "name": "Время",
+      "main": "1f175390-7dec-8065-8008-bc0899a4a021",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc08996abbd9",
+      "name": "Стрелка вниз",
+      "main": "1f175390-7dec-8065-8008-bc089961c584",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc0899949851",
+      "name": "Высота",
+      "main": "1f175390-7dec-8065-8008-bc08998b4cbd",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc085a9d0f93",
+      "name": "Кнопка",
+      "main": "1f175390-7dec-8065-8008-bc083cef8b3a",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc0afa7418eb",
+      "name": "Дальше",
+      "main": "1f175390-7dec-8065-8008-bc0afa64f2e8",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc0899f3b14a",
+      "name": "Карта",
+      "main": "1f175390-7dec-8065-8008-bc0899ebdfcc",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "a26b5cc0-8fba-80ba-8008-beaa2c9d0dc6",
+      "name": "Погода",
+      "main": "a26b5cc0-8fba-80ba-8008-beaa2c8e68d7",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc0899e35834",
+      "name": "Маршруты",
+      "main": "1f175390-7dec-8065-8008-bc0899d88057",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc089a019068",
+      "name": "Загрузки",
+      "main": "1f175390-7dec-8065-8008-bc0899fbce4b",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc08cc9d8717",
+      "name": "Поле поиска",
+      "main": "1f175390-7dec-8065-8008-bc08cc8bcf90",
+      "variant": false,
+      "props": null
+    },
+    {
+      "id": "1f175390-7dec-8065-8008-bc08cd460398",
+      "name": "Показатель",
+      "main": "1f175390-7dec-8065-8008-bc08cd342160",
+      "variant": false,
+      "props": null
+    }
+  ],
+  "pages": [
+    {
+      "id": "1f175390-7dec-8065-8008-bc083c18733c",
+      "name": "Компоненты",
+      "roots": 1
+    },
+    {
+      "id": "8394858b-4172-80ad-8008-d6bf722d95aa",
+      "name": "Карта маршрута — варианты",
+      "roots": 0
+    }
+  ]
+}

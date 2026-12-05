@@ -1,24 +1,21 @@
 package ru.pavlig43.peshehod.feature.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import kotlinx.serialization.Serializable
+import androidx.compose.ui.Modifier
+import com.arkivanov.decompose.extensions.compose.stack.Children
 import ru.pavlig43.peshehod.feature.routes.DebugMapScreen
 
-@Serializable
-data object DebugMapRoute
-
 @Composable
-fun RootNavigation() {
-    val navController = rememberNavController()
-    NavHost(
-        navController = navController,
-        startDestination = DebugMapRoute,
+fun RootNavigation(
+    component: RootComponent,
+    modifier: Modifier = Modifier,
+) {
+    Children(
+        stack = component.stack,
+        modifier = modifier,
     ) {
-        composable<DebugMapRoute> {
-            DebugMapScreen()
+        when (it.instance) {
+            is RootComponent.Child.DebugMap -> DebugMapScreen()
         }
     }
 }
