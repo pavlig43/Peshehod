@@ -29,6 +29,8 @@ serialization = "1.13.0"
 turbine = "1.2.1"
 version-code = "1"
 version-name = "0.1.0"
+kotlinStdlib = "2.5.0"
+core = "1.7.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
@@ -79,6 +81,8 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
+kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlinStdlib" }
+androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -102,3 +106,4 @@ pavlig43-serialization = { id = "peshehod.serialization" }
 pavlig43-testing = { id = "peshehod.testing" }
 pavlig43-room = { id = "peshehod.room" }
 pavlig43-quality = { id = "peshehod.quality" }
+android-lint = { id = "com.android.lint", version.ref = "agp" }

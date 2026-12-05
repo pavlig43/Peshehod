@@ -21,4 +21,7 @@ dependencyResolutionManagement {
     }
 }
 
-include(":androidApp", ":shared")
+include(":androidApp")
+include(":data:database")
+include(":composeApp")
+include(":theme")

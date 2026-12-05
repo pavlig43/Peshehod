@@ -25,6 +25,7 @@ plugins {
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.metro) apply false
     alias(libs.plugins.pavlig43.quality) apply false
+    alias(libs.plugins.android.lint) apply false
 }
 
 tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
