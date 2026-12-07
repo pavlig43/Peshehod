@@ -1,4 +1,5 @@
 rootProject.name = "Peshehod"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     includeBuild("build-logic")
@@ -25,3 +26,4 @@ include(":androidApp")
 include(":data:database")
 include(":composeApp")
 include(":theme")
+include(":feature:auth")
