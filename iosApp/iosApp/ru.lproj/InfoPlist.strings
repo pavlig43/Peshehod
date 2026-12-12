@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Пешеход";
+"CFBundleName" = "Пешеход";
+"NSLocationWhenInUseUsageDescription" = "Геолокация нужна для записи и показа маршрута.";
+"NSPhotoLibraryUsageDescription" = "Доступ к фото нужен, чтобы добавлять снимки к маршруту.";

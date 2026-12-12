@@ -12,7 +12,6 @@ class KmpLibraryPlugin : Plugin<Project> {
             apply(plugin = libs.plugins.kotlin.multiplatform.get().pluginId)
             apply(plugin = libs.plugins.android.kmp.library.get().pluginId)
 
-            val compileSdkApiLevel = libs.versions.androidCompileSdk.get().toInt()
             val jvmTarget = JvmTarget.fromTarget(libs.versions.java.get())
 
             kotlinMultiplatformConfig {
@@ -23,7 +22,9 @@ class KmpLibraryPlugin : Plugin<Project> {
                 targets.withType(KotlinMultiplatformAndroidLibraryTarget::class.java).configureEach {
                     namespace = androidNamespace()
                     compileSdk {
-                        version = release(compileSdkApiLevel)
+                        version = release(libs.versions.androidCompileSdk.get().toInt()){
+                            minorApiLevel = 2
+                        }
                     }
                     minSdk = libs.versions.androidMinSdk.get().toInt()
                     androidResources.enable = true

@@ -25,10 +25,15 @@ dependencies {
     compileOnly(libs.room.gradle.plugin)
     compileOnly(libs.detekt.gradle.plugin)
     implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
+    testImplementation("junit:junit:4.13.2")
 }
 
 gradlePlugin {
     plugins {
+        register("localization") {
+            id = "peshehod.localization"
+            implementationClass = "ru.pavlig43.peshehod.buildlogic.LocalizationPlugin"
+        }
         register("androidApplication") {
             id = "peshehod.android.application"
             implementationClass = "ru.pavlig43.peshehod.buildlogic.AndroidApplicationPlugin"

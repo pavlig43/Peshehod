@@ -8,7 +8,6 @@ console-reports:
     - 'ComplexityReport'
     - 'NotificationReport'
     - 'IssuesReport'
-    - 'FileBasedIssuesReport'
     - 'LiteIssuesReport'
 
 coroutines:
@@ -17,6 +16,10 @@ coroutines:
 
 exceptions:
   TooGenericExceptionCaught:
+    active: false
+
+ktlint:
+  NoConsecutiveBlankLines:
     active: false
 
 naming:
@@ -39,3 +42,11 @@ style:
     maxLineLength: 180
   NewLineAtEndOfFile:
     active: false
+  UnusedPrivateFunction:
+    active: true # Оставляем проверку включённой
+    ignoreAnnotated:
+      - 'Preview'
+      - 'PreviewLightDark'
+      - 'PreviewScreenSizes'
+      - 'PreviewFontScale'
+      - 'PreviewDynamicColors'

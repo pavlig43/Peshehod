@@ -18,7 +18,9 @@ class AndroidApplicationPlugin : Plugin<Project> {
             extensions.configure<ApplicationExtension> {
                 namespace = "ru.pavlig43.peshehod"
                 compileSdk {
-                    version = release(libs.versions.androidCompileSdk.get().toInt())
+                    version = release(libs.versions.androidCompileSdk.get().toInt()){
+                        minorApiLevel = 2
+                    }
                 }
 
                 defaultConfig {

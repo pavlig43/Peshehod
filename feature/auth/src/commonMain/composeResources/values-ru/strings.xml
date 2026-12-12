@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email">Почта</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_forgot_password">Забыли пароль?</string>
+    <string name="auth_sign_in">Войти</string>
+    <string name="auth_create_account">Создать аккаунт</string>
+    <string name="auth_sign_in_with">Войти через %1$s</string>
+    <string name="auth_provider_vk">VK</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_browse_as_guest">Смотреть маршруты без входа</string>
+    <string name="auth_email_code">Код из почты</string>
+    <string name="auth_new_password">Новый пароль</string>
+    <string name="auth_confirm_password">Повторите пароль</string>
+    <string name="auth_preview_email">name@example.com</string>
+
+    <string name="auth_error_invalid_email">Проверьте адрес почты</string>
+    <string name="empty_reset_token">Пустой код из почты</string>
+    <string name="not_equal_password">Пароли не одинаковы</string>
+    <string name="auth_error_empty_password">Введите пароль</string>
+    <string name="auth_error_email_not_found">Почта не найдена</string>
+    <string name="auth_error_wrong_password">Неверный пароль</string>
+    <string name="auth_error_email_already_exists">Эта почта уже зарегистрирована</string>
+    <string name="auth_error_invalid_code">Неверный код подтверждения</string>
+    <string name="auth_error_expired_code">Срок действия кода истёк</string>
+    <string name="auth_error_unreadable_response">Не удалось обработать ответ сервера</string>
+    <string name="auth_error_cancelled">Вход отменён</string>
+    <string name="auth_error_provider">Ошибка сервиса входа</string>
+    <string name="auth_error_invalid_provider_response">Некорректный ответ сервиса входа</string>
+    <string name="auth_error_unknown_registration">Неизвестная ошибка при регистрации</string>
+    <string name="auth_error_unknown_password_reset">Неизвестная ошибка при сбросе пароля</string>
+</resources>

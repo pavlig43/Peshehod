@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_sign_in">Sign in</string>
+    <string name="auth_create_account">Create account</string>
+    <string name="auth_sign_in_with">Sign in with %1$s</string>
+    <string name="auth_provider_vk">VK</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_browse_as_guest">Browse routes without signing in</string>
+    <string name="auth_email_code">Code from email</string>
+    <string name="auth_new_password">New password</string>
+    <string name="auth_confirm_password">Confirm password</string>
+    <string name="auth_preview_email">name@example.com</string>
+
+    <string name="auth_error_invalid_email">Enter a valid email address</string>
+    <string name="empty_reset_token">Empty reset token</string>
+    <string name="not_equal_password">Password not equal</string>
+    <string name="auth_error_empty_password">Enter your password</string>
+    <string name="auth_error_email_not_found">Email address not found</string>
+    <string name="auth_error_wrong_password">Incorrect password</string>
+    <string name="auth_error_email_already_exists">This email address is already registered</string>
+    <string name="auth_error_invalid_code">Incorrect verification code</string>
+    <string name="auth_error_expired_code">The verification code has expired</string>
+    <string name="auth_error_unreadable_response">Could not process the server response</string>
+    <string name="auth_error_cancelled">Sign-in cancelled</string>
+    <string name="auth_error_provider">Sign-in service error</string>
+    <string name="auth_error_invalid_provider_response">Invalid response from the sign-in service</string>
+    <string name="auth_error_unknown_registration">Unknown error during registration</string>
+    <string name="auth_error_unknown_password_reset">Unknown error while resetting the password</string>
+</resources>

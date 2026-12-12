@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Peshehod";
+"CFBundleName" = "Peshehod";
+"NSLocationWhenInUseUsageDescription" = "Peshehod uses your location to record and display your route.";
+"NSPhotoLibraryUsageDescription" = "Peshehod needs access to your photos so you can add them to a route.";

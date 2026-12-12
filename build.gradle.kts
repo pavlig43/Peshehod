@@ -1,14 +1,8 @@
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 import dev.detekt.gradle.Detekt
-import org.gradle.api.DefaultTask
-import org.gradle.api.file.ConfigurableFileCollection
-import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.tasks.Delete
-import org.gradle.api.tasks.InputFiles
-import org.gradle.api.tasks.OutputFile
-import org.gradle.api.tasks.PathSensitive
-import org.gradle.api.tasks.PathSensitivity
-import org.gradle.api.tasks.TaskAction
+import dev.detekt.gradle.extensions.FailOnSeverity
+import ru.pavlig43.peshehod.buildlogic.DetektFailures
+import ru.pavlig43.peshehod.buildlogic.reportDetektFailures
 import org.w3c.dom.Element
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
@@ -22,10 +16,25 @@ plugins {
     alias(libs.plugins.kotlinx.serialization) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.room) apply false
-    alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.detekt)
     alias(libs.plugins.metro) apply false
     alias(libs.plugins.pavlig43.quality) apply false
     alias(libs.plugins.android.lint) apply false
+    id("peshehod.localization")
+}
+
+dependencies {
+    detektPlugins(projects.localizationRules)
+}
+
+val detektLocalization = tasks.register<Detekt>("detektLocalization") {
+    description = "Checks UI modules for hardcoded user-facing strings."
+    config.setFrom("localization-rules/detekt.yml")
+    disableDefaultRuleSets.set(true)
+    ignoreFailures.set(false)
+    failOnSeverity.set(FailOnSeverity.Info)
+    include("**/*.kt")
+    exclude("test*/**", "*Test*/**")
 }
 
 tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
@@ -43,6 +52,12 @@ tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
 }
 
 abstract class DetektAllTask : DefaultTask() {
+    @get:Internal
+    abstract val failures: Property<DetektFailures>
+
+    @get:Internal
+    abstract val sourceRoot: DirectoryProperty
+
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val checkstyleReports: ConfigurableFileCollection
@@ -58,7 +73,8 @@ abstract class DetektAllTask : DefaultTask() {
             setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
         }
         val availableReports = checkstyleReports.files.filter { file -> file.isFile }
-        check(availableReports.isNotEmpty()) { "No Detekt reports were produced. Check task and source selection." }
+        val failure = failures.get().combined()
+        check(availableReports.isNotEmpty() || failure != null) { "No Detekt reports were produced. Check task and source selection." }
         val findings = availableReports
             .flatMap { report ->
                 val files = xmlFactory.newDocumentBuilder().parse(report).getElementsByTagName("file")
@@ -82,29 +98,30 @@ abstract class DetektAllTask : DefaultTask() {
 
         val report = outputFile.get().asFile
         report.parentFile.mkdirs()
-        report.writeText(
-            if (findings.isEmpty()) {
-                "Detekt: no findings\n"
-            } else {
-                findings.joinToString(separator = "\n", postfix = "\n")
-            },
-        )
-
-        if (findings.isEmpty()) {
-            logger.lifecycle("Detekt: no findings")
-        } else {
-            logger.warn("Detekt findings: ${findings.size}")
-            findings.forEach(logger::warn)
+        report.bufferedWriter().use { writer ->
+            if (failure != null) writer.appendLine("Detekt: incomplete report\n${failure.message}")
+            if (findings.isEmpty() && failure == null) writer.appendLine("Detekt: no findings")
+            findings.forEach { writer.appendLine(it) }
         }
+        val root = sourceRoot.get().asFile
+        logger.lifecycle("Detekt findings: ${findings.size}")
+        findings.forEach { logger.warn("${root.resolve(it.substringBefore(':'))}:${it.substringAfter(':')}") }
+        if (failure != null) throw failure
     }
 }
 
 val prepareDetektAllReports = tasks.register<Delete>("prepareDetektAllReports")
+val detektFailures = gradle.sharedServices.registerIfAbsent("detektFailures", DetektFailures::class.java) {}
+val runningDetektAll = gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "detektAll" }
 
 val detektAll = tasks.register<DetektAllTask>("detektAll") {
     group = "verification"
     description = "Runs every Detekt check registered in the project."
     dependsOn(prepareDetektAllReports)
+    failures.set(detektFailures)
+    usesService(detektFailures)
+    sourceRoot.set(layout.projectDirectory)
+    doNotTrackState("Print the findings and fail on analysis errors from this invocation.")
     outputFile.set(layout.buildDirectory.file("reports/detekt/detektAll.txt"))
 }
 
@@ -118,6 +135,13 @@ val qualityPluginId = libs.plugins.pavlig43.quality.get().pluginId
 subprojects {
     apply(plugin = qualityPluginId)
 
+    val sources = layout.projectDirectory.dir("src")
+    listOf("org.jetbrains.compose", "com.android.application").forEach { pluginId ->
+        pluginManager.withPlugin(pluginId) {
+            detektLocalization.configure { source(sources) }
+        }
+    }
+
     val detektChecks = tasks.withType<Detekt>().matching { task ->
         task.name != "detektAutoFix" && !task.name.endsWith("SourceSet")
     }
@@ -126,6 +150,11 @@ subprojects {
     }
     detektChecks.configureEach {
         val detektTask = this
+        if (runningDetektAll) {
+            config.setFrom(rootProject.files("gradle/detekt-no-console.yml", "default-detekt-config.yml"))
+            doNotTrackState("Analysis failures are collected in memory and must not be cached as successful checks.")
+            reportDetektFailures(detektFailures)
+        }
         prepareDetektAllReports.configure {
             delete(detektTask.reports.checkstyle.outputLocation)
         }

@@ -9,7 +9,7 @@ internal val PeshehodTypography = Typography(
     headlineLarge = TextStyle(
         fontSize = 32.sp,
         lineHeight = 38.sp,
-        fontWeight = FontWeight.SemiBold
+        fontWeight = FontWeight.SemiBold,
     ),
     titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
     bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal),

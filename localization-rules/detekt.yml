@@ -1,0 +1,5 @@
+localization:
+  active: true
+  HardcodedUiText:
+    active: true
+    severity: error

@@ -1,0 +1,10 @@
+<resources>
+    <string name="common_save">Сохранить</string>
+    <string name="common_or">или</string>
+    <string name="common_show_password">Показать пароль</string>
+    <string name="common_hide_password">Скрыть пароль</string>
+    <string name="common_error_network">Ошибка сетевого подключения</string>
+    <string name="common_error_server">Ошибка сервера. Попробуйте позже</string>
+    <string name="common_error_invalid_response">Некорректный ответ сервера</string>
+    <string name="common_error_unknown">Неизвестная ошибка</string>
+</resources>

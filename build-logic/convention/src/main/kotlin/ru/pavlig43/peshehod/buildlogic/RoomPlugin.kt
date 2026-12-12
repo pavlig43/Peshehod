@@ -21,7 +21,7 @@ class RoomPlugin : Plugin<Project> {
                 schemaDirectory("$projectDir/schemas")
             }
             commonMainDependencies {
-                implementation(libs.androidx.room.runtime)
+                api(libs.androidx.room.runtime)
                 implementation(libs.androidx.sqlite.bundled)
             }
             dependencies {

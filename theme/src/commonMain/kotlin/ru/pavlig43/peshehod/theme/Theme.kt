@@ -98,16 +98,11 @@ private val LightColors = lightColorScheme(
 )
 
 @Composable
-fun PeshehodTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
-) {
-
+fun PeshehodTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         shapes = PeshehodShapes,
         typography = PeshehodTypography,
         content = content,
     )
-
 }

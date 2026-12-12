@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>Пешеход</string>
+    <string>Peshehod</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -23,9 +23,9 @@
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>Геолокация нужна для записи и показа маршрута.</string>
+    <string>Peshehod uses your location to record and display your route.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Доступ нужен для фото маршрута.</string>
+    <string>Peshehod needs access to your photos so you can add them to a route.</string>
     <key>UILaunchScreen</key>
     <dict/>
     <key>UISupportedInterfaceOrientations</key>

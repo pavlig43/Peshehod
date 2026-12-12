@@ -1,0 +1,4 @@
+<resources>
+    <string name="navigation_guest">Guest</string>
+    <string name="navigation_main">Main</string>
+</resources>

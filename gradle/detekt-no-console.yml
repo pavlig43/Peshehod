@@ -1,0 +1,3 @@
+# Auto-fix has no findings output. detektAll prints the merged Checkstyle reports.
+console-reports:
+  active: false

@@ -1,0 +1,10 @@
+<resources>
+    <string name="common_save">Save</string>
+    <string name="common_or">or</string>
+    <string name="common_show_password">Show password</string>
+    <string name="common_hide_password">Hide password</string>
+    <string name="common_error_network">Network connection error</string>
+    <string name="common_error_server">Server error. Try again later.</string>
+    <string name="common_error_invalid_response">Invalid server response</string>
+    <string name="common_error_unknown">Unknown error</string>
+</resources>

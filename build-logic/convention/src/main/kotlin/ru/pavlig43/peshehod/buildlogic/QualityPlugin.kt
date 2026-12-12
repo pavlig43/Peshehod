@@ -4,6 +4,7 @@ import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
 import dev.detekt.gradle.DetektGenerateConfigTask
 import dev.detekt.gradle.extensions.DetektExtension
+import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.MinimalExternalModuleDependency
@@ -37,8 +38,9 @@ class QualityPlugin : Plugin<Project> {
                 exclude("**/build/**", "**/generated/**", "**/ksp/**")
             }
 
+            val defaultConfig = rootProject.file("default-detekt-config.yml")
             extensions.configure<DetektExtension> {
-                config.setFrom(rootProject.files("default-detekt-config.yml"))
+                config.setFrom(defaultConfig)
                 buildUponDefaultConfig.set(true)
                 autoCorrect.set(false)
                 parallel.set(true)
@@ -50,6 +52,10 @@ class QualityPlugin : Plugin<Project> {
                 description = "Runs Detekt auto-correction for this project."
                 setSource(kotlinSources)
                 autoCorrect.set(true)
+                config.setFrom(rootProject.file("gradle/detekt-no-console.yml"), defaultConfig)
+                doNotTrackState("Restoring reports from cache would skip in-place source corrections.")
+
+                reportDetektFailures()
             }
 
             tasks.withType<Detekt>().configureEach {
@@ -69,11 +75,12 @@ class QualityPlugin : Plugin<Project> {
                         path.contains("/ksp/")
                 }
 
+                val writeReports = name != "detektAutoFix"
                 reports {
-                    html.required.set(true)
-                    markdown.required.set(true)
-                    sarif.required.set(true)
-                    checkstyle.required.set(true)
+                    html.required.set(writeReports)
+                    markdown.required.set(writeReports)
+                    sarif.required.set(writeReports)
+                    checkstyle.required.set(writeReports)
                     checkstyle.outputLocation.set(
                         target.layout.buildDirectory.file("reports/detekt/$name.xml"),
                     )
@@ -101,6 +108,21 @@ class QualityPlugin : Plugin<Project> {
                     detektPlugins(libs.detekt.compose)
                 }
             }
+        }
+    }
+}
+
+fun Detekt.reportDetektFailures(aggregate: Provider<DetektFailures>? = null) {
+    if (aggregate != null) usesService(aggregate)
+    // Detekt.check() is final. Run it once and preserve the original trace for --stacktrace.
+    actions.clear()
+    doLast {
+        try {
+            (this as Detekt).check()
+        } catch (failure: GradleException) {
+            val message = detektFailureMessage(failure) ?: throw failure
+            if (aggregate == null) throw GradleException(message).apply { addSuppressed(failure) }
+            aggregate.get().record(path, message, failure)
         }
     }
 }
