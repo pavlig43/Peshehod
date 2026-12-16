@@ -1,0 +1,83 @@
+name: iOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check Apple Silicon, Xcode and Java
+        run: |
+          mkdir -p results
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          xcodebuild -version | grep -Fx 'Xcode 26.6'
+          # The repository pins the Gradle daemon separately from JAVA_HOME.
+          echo 'toolchainVersion=21' > gradle/gradle-daemon-jvm.properties
+          ./gradlew --version 2>&1 | tee results/build.log
+
+      - name: Compile Kotlin for device and simulator
+        run: |
+          ./gradlew :composeApp:compileKotlinIosArm64 :composeApp:compileKotlinIosSimulatorArm64 \
+            --console=plain 2>&1 | tee -a results/build.log
+
+      - name: Select iPhone simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | jq -er '
+            [.devices | to_entries[] | select(.key | contains(".iOS-26-"))
+             | .value[] | select(.name | startswith("iPhone"))]
+            | sort_by(.name | endswith("Pro Max")) | last | .udid')
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b
+
+      - name: Build app and UI tests
+        run: |
+          xcodebuild build-for-testing -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee -a results/build.log
+
+      - name: Launch in English and Russian and enter guest mode
+        run: |
+          xcodebuild test-without-building -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" -parallel-testing-enabled NO \
+            -resultBundlePath results/Launch.xcresult CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee results/tests.log
+
+      - name: Export screenshots
+        if: always() && env.DEVICE != ''
+        run: |
+          if [[ "${{ job.status }}" != success ]]; then
+            xcrun simctl io "$DEVICE" screenshot results/simulator.png
+          fi
+          if [[ -d results/Launch.xcresult ]]; then
+            xcrun xcresulttool export attachments --path results/Launch.xcresult --output-path results/screenshots
+          fi
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ios-results
+          path: results/
+          retention-days: 14

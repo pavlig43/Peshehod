@@ -29,9 +29,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import io.supabase.compose.auth.ComposeAuth
-import io.supabase.compose.auth.composable.NativeSignInResult
-import io.supabase.compose.auth.composable.rememberSignInWithGoogle
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.rememberResourceEnvironment
@@ -47,7 +44,6 @@ import ru.pavlig43.peshehod.feature.auth.component.AuthIntent
 import ru.pavlig43.peshehod.feature.auth.component.AuthState
 import ru.pavlig43.peshehod.feature.auth.component.ConfirmCodeComponent
 import ru.pavlig43.peshehod.feature.auth.component.NewPasswordComponent
-import ru.pavlig43.peshehod.feature.auth.data.AuthError
 import ru.pavlig43.peshehod.feature.auth.ui.components.AuthMbs
 import ru.pavlig43.peshehod.feature.auth.ui.components.ConfirmEmailMbs
 import ru.pavlig43.peshehod.feature.auth.ui.components.CredAuth
@@ -57,21 +53,9 @@ import ru.pavlig43.peshehod.feature.auth.ui.components.SocialProvider
 import ru.pavlig43.peshehod.theme.PeshehodTheme
 
 @Composable
-fun LoginScreen(component: AuthComponent, composeAuth: ComposeAuth, modifier: Modifier = Modifier) {
+fun LoginScreen(component: AuthComponent, onGoogleSignIn: (() -> Unit)?, modifier: Modifier = Modifier) {
     val snackbarHostState = remember { SnackbarHostState() }
     val environment by rememberUpdatedState(rememberResourceEnvironment())
-    val googleAction = composeAuth.rememberSignInWithGoogle(
-        onResult = { result ->
-            val error = when (result) {
-                NativeSignInResult.ClosedByUser -> AuthError.Cancelled
-                is NativeSignInResult.Error -> AuthError.ProviderError
-                is NativeSignInResult.NetworkError -> AuthError.Network
-                is NativeSignInResult.Success -> null
-            }
-            component.onGoogleResult(error)
-        },
-        fallback = { component.onGoogleResult(AuthError.ProviderError) },
-    )
     LaunchedEffect(component) {
         component.authErrorChannel.collectLatest { error ->
             snackbarHostState.showSnackbar(getString(environment, error.messageResource()))
@@ -85,9 +69,7 @@ fun LoginScreen(component: AuthComponent, composeAuth: ComposeAuth, modifier: Mo
             onHandleIntent = component::onHandleIntent,
             emailState = component.emailState,
             passwordState = component.passwordState,
-            googleActionStart = {
-                if (component.onGoogleSignInStarted()) googleAction.startFlow()
-            },
+            onGoogleSignIn = onGoogleSignIn,
         )
 
         dialog.child?.instance?.also { child ->
@@ -117,7 +99,7 @@ private fun LoginScreen(
     onHandleIntent: (AuthIntent) -> Unit,
     emailState: TextFieldState,
     passwordState: TextFieldState,
-    googleActionStart: () -> Unit,
+    onGoogleSignIn: (() -> Unit)?,
 ) {
     val scrollState = rememberScrollState()
     Column(
@@ -157,7 +139,7 @@ private fun LoginScreen(
         Spacer(Modifier.padding(top = 24.dp))
         SocialAuth(
             provider = SocialProvider.Google,
-            onClick = googleActionStart,
+            onClick = onGoogleSignIn,
         )
         Spacer(Modifier.padding(top = 24.dp))
         TextButton(onClick = { onHandleIntent(AuthIntent.SeeWithoutAuth) }) {
@@ -181,7 +163,7 @@ private fun LoginScreenPreview() {
                 onHandleIntent = {},
                 emailState = TextFieldState(),
                 passwordState = TextFieldState(),
-                googleActionStart = {},
+                onGoogleSignIn = {},
             )
         }
     }

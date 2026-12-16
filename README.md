@@ -11,7 +11,7 @@ Kotlin Multiplatform-приложение для пеших маршрутов. 
 - JDK 21;
 - Android SDK 37;
 - Docker для PostgreSQL;
-- Mac с Xcode 26.4 для iOS.
+- Mac с Xcode 26.6 для местного запуска iOS. Для проверки через GitHub Actions Mac не нужен.
 
 ## Клиент
 
@@ -79,8 +79,31 @@ Set-Location server
 
 ## iOS
 
-Откройте `iosApp/iosApp.xcodeproj` на Mac. Цели `iosArm64` и `iosSimulatorArm64` требуют Xcode; на Windows они не собираются.
+Минимальная версия iOS — 15.5. На Mac с Apple Silicon откройте
+`iosApp/iosApp.xcodeproj`, выберите схему `iosApp` и симулятор iPhone.
+Перед компиляцией Swift Xcode собирает статический `Shared.framework` из `:composeApp`.
+Вход по почте, регистрация и сброс пароля используют общий код Supabase.
+На iOS кнопка Google пока недоступна. Вход через VK ещё не подключён.
 
-Минимальная версия iOS — `15.5`. MapLibre Compose `0.20.0` подключает свой движок;
-старый Swift Package MapLibre удалён, нужные системные библиотеки заданы в `OTHER_LDFLAGS`.
-Корневая навигация работает через Decompose на Android и iOS.
+### Проверка без Mac
+
+После добавления [ios.yml](.github/workflows/ios.yml) в основную ветку проверку
+можно [запустить вручную](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+с правом записи в репозиторий.
+
+1. Откройте [Actions → iOS](https://github.com/pavlig43/Peshehod/actions/workflows/ios.yml).
+2. Нажмите **Run workflow**, выберите ветку и подтвердите запуск.
+3. В завершённом запуске скачайте **Artifacts → ios-results**. Внутри — журнал
+   сборки `build.log`, журнал тестов `tests.log`, снимки экранов и `Launch.xcresult`
+   для Xcode. Если сборка прервалась, сохраняются доступные файлы.
+
+На `macos-26` с Apple Silicon, Xcode 26.6 и JDK 21 проверка компилирует Kotlin
+для устройства и симулятора. Затем Xcode собирает приложение без сертификата.
+UI-тесты запускают его на русском и английском, проверяют форму входа,
+кнопки Google и VK и переход в гостевой режим. Учётная запись не нужна.
+
+На Windows можно проверить компиляцию Kotlin без сборки и запуска приложения в Xcode.
+
+```powershell
+.\gradlew.bat :composeApp:compileKotlinIosArm64 :composeApp:compileKotlinIosSimulatorArm64
+```

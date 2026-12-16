@@ -1,4 +1,6 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import ru.pavlig43.peshehod.buildlogic.androidMainDependencies
 import ru.pavlig43.peshehod.buildlogic.commonMainDependencies
 
 plugins {
@@ -10,13 +12,22 @@ plugins {
     alias(libs.plugins.buildkonfig)
 }
 
+kotlin.targets.withType<KotlinNativeTarget>().configureEach {
+    binaries.framework {
+        baseName = "Shared"
+        isStatic = true
+    }
+}
+
 commonMainDependencies {
     implementation(projects.theme)
     implementation(projects.feature.auth)
     implementation(projects.data.database)
     implementation(projects.data.network)
     implementation(libs.supabase.auth)
-    api(libs.supabase.compose.auth)
+}
+androidMainDependencies {
+    implementation(libs.supabase.compose.auth)
 }
 buildkonfig {
     packageName = "ru.pavlig43.peshehod.composeapp"

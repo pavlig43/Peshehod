@@ -75,7 +75,7 @@ interface AuthComponent {
     val dialog: Value<ChildSlot<*, AuthMbsComponent>>
 }
 
-/** Действия на основной форме. Вход через Google экран запускает отдельно через ComposeAuth. */
+/** Действия на основной форме. Вход через Google запускает обработчик платформы. */
 sealed interface AuthIntent {
     data object Vk : AuthIntent
 

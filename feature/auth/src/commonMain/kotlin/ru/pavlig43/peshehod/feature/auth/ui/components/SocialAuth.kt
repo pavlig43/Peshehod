@@ -36,8 +36,12 @@ import ru.pavlig43.peshehod.theme.PeshehodTheme
 
 
 @Composable
-internal fun SocialAuth(provider: SocialProvider, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.semantics { role = Role.Button }, onClick = onClick) {
+internal fun SocialAuth(provider: SocialProvider, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.semantics { role = Role.Button },
+        enabled = onClick != null,
+        onClick = { onClick?.invoke() },
+    ) {
         Box(
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             contentAlignment = Alignment.Center,

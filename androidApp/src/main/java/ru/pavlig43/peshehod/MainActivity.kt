@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         val appGraph = (application as PeshehodApp).appGraph
         val rootComponent = appGraph.createRootComponent(defaultComponentContext())
         setContent {
-            ComposeApp(rootComponent, appGraph.composeAuth)
+            ComposeApp(rootComponent, appGraph)
         }
     }
 }

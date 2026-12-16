@@ -8,11 +8,11 @@ plugins {
 
 commonMainDependencies {
     implementation(libs.supabase.auth)
-    implementation(libs.supabase.compose.auth)
     implementation(libs.supabase.storage)
     implementation(libs.supabase.postgrest)
 }
 androidMainDependencies {
+    implementation(libs.supabase.compose.auth)
     implementation(libs.ktor.client.okhttp)
 }
 iosMainDependencies {
