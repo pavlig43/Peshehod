@@ -13,12 +13,12 @@ compose-material3 = "1.13.0"
 compose-multiplatform = "1.13.0"
 coroutines = "1.11.0"
 datetime = "0.8.0"
-decompose = "3.6.2"
+decompose = "3.7.0"
 detekt = "2.0.0-alpha.8"
-detekt-compose = "0.6.10"
+detekt-compose = "0.7.0"
 java = "21"
 metro = "1.6.1"
-kermit = "2.2.0"
+kermit = "2.2.1"
 koin = "4.2.2"
 kotlin = "2.5.0"
 ksp = "2.3.15"
@@ -31,6 +31,8 @@ version-code = "1"
 version-name = "0.1.0"
 kotlinStdlib = "2.5.0"
 core = "1.7.0"
+supabase = "4.0.0-alpha-1"
+buildkonfig = "0.24.1"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
@@ -71,9 +73,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 ksp-gradle-plugin = { module = "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
-ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
-ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 maplibre-compose = { module = "org.maplibre.compose:maplibre-compose", version.ref = "maplibre" }
 maplibre-runtime-android = { module = "org.maplibre.compose:maplibre-compose-runtime-opengl-android", version.ref = "maplibre" }
@@ -84,6 +84,14 @@ compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compil
 compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlinStdlib" }
 androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }
+
+supabase-auth = { module = "io.supabase:auth-kt", version.ref = "supabase" }
+supabase-compose-auth = { module = "io.supabase:compose-auth", version.ref = "supabase" }
+supabase-postgrest = { module = "io.supabase:postgrest-kt", version.ref = "supabase" }
+supabase-storage = { module = "io.supabase:storage-kt", version.ref = "supabase" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -97,6 +105,7 @@ kotlin-cocoapods = { id = "org.jetbrains.kotlin.native.cocoapods", version.ref =
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room", version.ref = "room" }
 metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
+buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
 pavlig43-androidapp = { id = "peshehod.android.application" }
 pavlig43-kmp-library = { id = "peshehod.kmp.library" }
 pavlig43-kmp-compose = { id = "peshehod.kmp.compose" }

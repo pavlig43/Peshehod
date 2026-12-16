@@ -5,6 +5,7 @@ import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.pushNew
+import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.value.Value
 import kotlinx.serialization.Serializable
 import ru.pavlig43.peshehod.feature.auth.component.AuthComponent
@@ -38,7 +39,7 @@ class DefaultRootComponent(
         Config.Auth -> RootComponent.Child.Auth(
             authComponentFactory.create(
                 componentContext = context,
-                onMainScreen = { navigation.pushNew(Config.Main) },
+                onMainScreen = { navigation.replaceAll(Config.Main) },
                 onGuestScreen = { navigation.pushNew(Config.Guest) },
             ),
         )

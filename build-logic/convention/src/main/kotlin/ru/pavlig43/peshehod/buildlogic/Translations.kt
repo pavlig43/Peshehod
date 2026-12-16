@@ -1,9 +1,9 @@
 package ru.pavlig43.peshehod.buildlogic
 
+import org.w3c.dom.Element
 import java.io.File
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
-import org.w3c.dom.Element
 
 private val resourceKey = Regex("[a-z][a-z0-9]*(?:_[a-z0-9]+)*")
 private val parameter = Regex("""%%|%(?:(\d+)\$)?([-#+0,(]*\d*(?:\.\d+)?[a-zA-Z@])""")

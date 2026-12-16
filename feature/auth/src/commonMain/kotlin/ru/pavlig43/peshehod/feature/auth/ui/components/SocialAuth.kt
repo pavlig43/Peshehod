@@ -25,14 +25,13 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import peshehod.feature.auth.generated.resources.Res
-import peshehod.feature.auth.generated.resources.auth_provider_google
-import peshehod.feature.auth.generated.resources.auth_provider_vk
-import peshehod.feature.auth.generated.resources.auth_sign_in_with
+import peshehod.theme.generated.resources.Res
+import peshehod.theme.generated.resources.auth_provider_google
+import peshehod.theme.generated.resources.auth_provider_vk
+import peshehod.theme.generated.resources.auth_sign_in_with
 import peshehod.theme.generated.resources.google
 import peshehod.theme.generated.resources.vk
 import ru.pavlig43.peshehod.theme.PeshehodTheme
-import peshehod.theme.generated.resources.Res as ThemeRes
 
 
 
@@ -71,6 +70,6 @@ private fun SocialAuthPreview(@PreviewParameter(SocialAuthPreviewProvider::class
     }
 }
 internal enum class SocialProvider(val icon: DrawableResource, val label: StringResource) {
-    VK(ThemeRes.drawable.vk, Res.string.auth_provider_vk),
-    Google(ThemeRes.drawable.google, Res.string.auth_provider_google),
+    VK(Res.drawable.vk, Res.string.auth_provider_vk),
+    Google(Res.drawable.google, Res.string.auth_provider_google),
 }

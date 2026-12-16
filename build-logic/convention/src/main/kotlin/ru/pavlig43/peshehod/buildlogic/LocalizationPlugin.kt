@@ -33,7 +33,7 @@ class LocalizationPlugin : Plugin<Project> {
                 }
                 localization.configure { dependsOn(translations) }
             }
-            pluginManager.withPlugin("org.jetbrains.compose") {
+            if (path == ":theme") {
                 addTranslationCheck("checkComposeTranslations", "src/commonMain/composeResources")
             }
             pluginManager.withPlugin("com.android.application") {

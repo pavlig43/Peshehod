@@ -1,9 +1,9 @@
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.FailOnSeverity
+import org.w3c.dom.Element
 import ru.pavlig43.peshehod.buildlogic.DetektFailures
 import ru.pavlig43.peshehod.buildlogic.reportDetektFailures
-import org.w3c.dom.Element
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -20,6 +20,7 @@ plugins {
     alias(libs.plugins.metro) apply false
     alias(libs.plugins.pavlig43.quality) apply false
     alias(libs.plugins.android.lint) apply false
+    alias(libs.plugins.buildkonfig) apply false
     id("peshehod.localization")
 }
 

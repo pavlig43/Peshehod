@@ -22,30 +22,28 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import peshehod.feature.auth.generated.resources.Res
-import peshehod.feature.auth.generated.resources.auth_create_account
-import peshehod.feature.auth.generated.resources.auth_email
-import peshehod.feature.auth.generated.resources.auth_forgot_password
-import peshehod.feature.auth.generated.resources.auth_password
-import peshehod.feature.auth.generated.resources.auth_sign_in
-import ru.pavlig43.peshehod.feature.auth.component.AuthState
+import peshehod.theme.generated.resources.Res
+import peshehod.theme.generated.resources.auth_create_account
+import peshehod.theme.generated.resources.auth_email
+import peshehod.theme.generated.resources.auth_forgot_password
+import peshehod.theme.generated.resources.auth_password
+import peshehod.theme.generated.resources.auth_sign_in
 import ru.pavlig43.peshehod.theme.PeshehodTheme
 
 
 @Suppress("LongParameterList")
 @Composable
 internal fun CredAuth(
-    mailState: TextFieldState,
+    emailState: TextFieldState,
     passwordState: TextFieldState,
     onForgetPassword: () -> Unit,
     onEnter: () -> Unit,
     onCreateAccount: () -> Unit,
-    authState: AuthState,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
-            state = mailState,
+            state = emailState,
             label = { Text(stringResource(Res.string.auth_email), style = MaterialTheme.typography.bodyLarge) },
             labelPosition = TextFieldLabelPosition.Above(Alignment.End),
             modifier = Modifier.fillMaxWidth(),
@@ -66,7 +64,6 @@ internal fun CredAuth(
         }
         Button(
             onEnter,
-            enabled = authState == AuthState.Idle,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             shape = MaterialTheme.shapes.medium,
         ) {
@@ -94,12 +91,11 @@ private fun CredAuthPreview() {
     PeshehodTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
             CredAuth(
-                mailState = TextFieldState(),
+                emailState = TextFieldState(),
                 passwordState = TextFieldState(),
                 onForgetPassword = {},
                 onEnter = {},
                 onCreateAccount = {},
-                authState = AuthState.Idle,
             )
         }
     }

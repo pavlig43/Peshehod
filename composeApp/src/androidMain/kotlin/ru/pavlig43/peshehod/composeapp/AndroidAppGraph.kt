@@ -6,6 +6,7 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraphFactory
+import ru.pavlig43.peshehod.composeapp.di.AppGraph
 import ru.pavlig43.peshehod.data.database.PeshehodDatabase
 import ru.pavlig43.peshehod.data.database.getDatabase
 import ru.pavlig43.peshehod.data.database.getDatabaseBuilder
