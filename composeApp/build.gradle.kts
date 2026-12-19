@@ -32,9 +32,9 @@ buildkonfig {
     packageName = "ru.pavlig43.peshehod.composeapp"
 
     defaultConfigs {
-        val key = providers.gradleProperty("API_KEY").get()
-        require(key.matches(Regex("sb_publishable_[A-Za-z0-9_-]+"))) { "API_KEY must be a publishable key." }
-        buildConfigField(STRING, "API_URL", providers.gradleProperty("API_URL").get())
+        val key = providers.gradleProperty("DEBUG_API_KEY").get()
+        require(key.matches(Regex("sb_publishable_[A-Za-z0-9_-]+"))) { "DEBUG_API_KEY must be a publishable key." }
+        buildConfigField(STRING, "API_URL", providers.gradleProperty("DEBUG_API_URL").get())
         buildConfigField(STRING, "API_KEY", key)
     }
 

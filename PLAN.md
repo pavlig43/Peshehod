@@ -6,8 +6,8 @@
 
 | Клиент | Сервер | Настройки |
 | --- | --- | --- |
-| Android `local` | Supabase на компьютере | Открытый ключ от CLI, через ADB порты 54321 для API и 54324 для Mailpit |
-| Android `debug` и iOS | Supabase Free | `API_URL`, `API_KEY` |
+| Android `local` | Supabase на компьютере | `LOCAL_API_URL`, открытый ключ от CLI, через ADB порты 54321 для API и 54324 для Mailpit |
+| Android `debug` и iOS | Supabase Free | `DEBUG_API_URL`, `DEBUG_API_KEY` |
 | Android `release` | Свой Supabase | `RELEASE_API_URL`, `RELEASE_API_KEY` |
 
 Клиенты получают адрес и открытый ключ через `NetworkConfig`. У локальной и облачной версий Android разные идентификаторы приложений и хранилища сеансов. До настройки своего сервера сборка `release` требует явного адреса и ключа.

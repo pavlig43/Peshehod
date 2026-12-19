@@ -33,6 +33,7 @@ kotlinStdlib = "2.5.0"
 core = "1.7.0"
 supabase = "4.0.0-alpha-1"
 buildkonfig = "0.24.1"
+jetbrainsKotlinJvm = "2.5.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
@@ -117,3 +118,4 @@ pavlig43-testing = { id = "peshehod.testing" }
 pavlig43-room = { id = "peshehod.room" }
 pavlig43-quality = { id = "peshehod.quality" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }
+jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrainsKotlinJvm" }

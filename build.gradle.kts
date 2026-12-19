@@ -22,6 +22,7 @@ plugins {
     alias(libs.plugins.android.lint) apply false
     alias(libs.plugins.buildkonfig) apply false
     id("peshehod.localization")
+    alias(libs.plugins.jetbrains.kotlin.jvm) apply false
 }
 
 dependencies {

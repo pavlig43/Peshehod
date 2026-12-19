@@ -93,22 +93,28 @@ adb reverse tcp:54324 tcp:54324
 
 В Android Studio откройте **Build Variants** и выберите вариант модуля `androidApp`.
 
-| Вариант | Сервер | Суффикс приложения |
-| --- | --- | --- |
-| `local` | `http://127.0.0.1:54321` через ADB | `.local` |
-| `debug` | Supabase Free | `.debug` |
-| `release` | Будущий собственный сервер с HTTPS | Без суффикса |
+Адреса и открытые ключи заданы в [gradle.properties](gradle.properties).
+
+| Вариант | Сервер | Адрес | Открытый ключ | Суффикс приложения |
+| --- | --- | --- | --- | --- |
+| `local` | Supabase на компьютере через ADB | `LOCAL_API_URL` | Файл `supabase/.temp/publishable-key` от `start-local.ps1` | `.local` |
+| `debug` | Supabase Free | `DEBUG_API_URL` | `DEBUG_API_KEY` | `.debug` |
+| `release` | Свой сервер с HTTPS | `RELEASE_API_URL` | `RELEASE_API_KEY` | Без суффикса |
 
 «Пешеход Локально» и «Пешеход» можно установить вместе. У каждой версии свои данные
 и сеанс входа. Приложение разрешает HTTP только в `local` для `127.0.0.1`.
 
-Для `debug` и iOS заданы `API_URL` и открытый `API_KEY` проекта Free.
-Вход через Google пока не настроен ни на Android, ни на iOS. Для проверки в Android `debug`
-включите Google в Supabase Free и укажите OAuth Web Client ID в свойстве
-`GOOGLE_WEB_CLIENT_ID` в `~/.gradle/gradle.properties`.
-Для `release` отдельно задайте `RELEASE_API_URL` и `RELEASE_API_KEY` там же или в CI.
-Без этих значений сборка выпуска остановится. Клиент принимает только открытые
+Gradle передаёт адрес и ключ выбранного варианта в `BuildConfig.API_URL` и `BuildConfig.API_KEY`.
+iOS использует те же адрес и ключ Supabase Free, что и Android `debug`.
+Для `release` задайте `RELEASE_API_URL` и `RELEASE_API_KEY` в `~/.gradle/gradle.properties`
+или передайте через `-P` в CI. Без этих значений сборка выпуска остановится. Клиент принимает только открытые
 ключи `sb_publishable_…`. Не передавайте ему пароли БД, `service_role` и `sb_secret_…`.
+
+Все варианты Android используют один `GOOGLE_WEB_CLIENT_ID`. Для входа через Google
+зарегистрируйте в Google Cloud каждую пару имени пакета и SHA-1 сертификата подписи
+и включите Google на нужном сервере Supabase. Локальный Supabase читает из файла `.env`
+в корне проекта список `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` (через запятую, первым идёт
+веб-клиент) и секрет веб-клиента `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET`.
 
 ### Вход по ссылке на Android `local`
 

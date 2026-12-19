@@ -25,15 +25,21 @@ val localKey = providers.fileContents(rootProject.layout.projectDirectory.file("
 androidComponents.onVariants { variant ->
     val fields = checkNotNull(variant.buildConfigFields)
     val (url, key) = when (variant.buildType) {
-        "local" -> providers.provider { "http://127.0.0.1:54321" } to localKey
-        "debug" -> providers.gradleProperty("API_URL") to providers.gradleProperty("API_KEY")
+        "local" -> providers.gradleProperty("LOCAL_API_URL") to localKey
+        "debug" -> providers.gradleProperty("DEBUG_API_URL") to providers.gradleProperty("DEBUG_API_KEY")
         "release" -> providers.gradleProperty("RELEASE_API_URL") to providers.gradleProperty("RELEASE_API_KEY")
         else -> error("Unknown build type: ${variant.buildType}")
     }
     val local = variant.buildType == "local"
     fields.put("API_URL", url.orElse("").map {
-        require(local || it.matches(Regex("https://[a-zA-Z0-9.-]+(:[0-9]+)?"))) {
-            "Set an HTTPS Supabase origin (RELEASE_API_URL for release)."
+        if (local) {
+            require(it.matches(Regex("http://127[.]0[.]0[.]1:[0-9]+"))) {
+                "Set LOCAL_API_URL to the local Supabase origin on 127.0.0.1."
+            }
+        } else {
+            require(it.matches(Regex("https://[a-zA-Z0-9.-]+(:[0-9]+)?"))) {
+                "Set an HTTPS Supabase origin in DEBUG_API_URL or RELEASE_API_URL."
+            }
         }
         BuildConfigField("String", "\"$it\"", null)
     })
@@ -43,11 +49,7 @@ androidComponents.onVariants { variant ->
         }
         BuildConfigField("String", "\"$it\"", null)
     })
-    val googleClientId = if (variant.buildType == "debug") {
-        providers.gradleProperty("GOOGLE_WEB_CLIENT_ID").orNull.orEmpty()
-    } else {
-        ""
-    }
+    val googleClientId = providers.gradleProperty("GOOGLE_WEB_CLIENT_ID").orNull.orEmpty()
     require(googleClientId.isEmpty() || googleClientId.matches(Regex("[a-zA-Z0-9-]+[.]apps[.]googleusercontent[.]com"))) {
         "GOOGLE_WEB_CLIENT_ID must be a public OAuth web client ID."
     }
