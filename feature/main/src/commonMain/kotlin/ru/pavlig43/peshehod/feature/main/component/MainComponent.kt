@@ -6,11 +6,6 @@ import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Assisted
-import dev.zacsweers.metro.AssistedFactory
-import dev.zacsweers.metro.AssistedInject
-import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -24,29 +19,18 @@ interface MainComponent {
 
     val exitProfile: () -> Unit
 
-    fun interface Factory {
-        fun create(componentContext: ComponentContext, exit: () -> Unit): MainComponent
-    }
-
     sealed interface Child {
         data object Routes : Child
         data object Profile : Child
     }
 }
 
-@AssistedInject
 class MainComponentImpl(
-    @Assisted componentContext: ComponentContext,
+    componentContext: ComponentContext,
     private val sessionRepository: SessionRepository,
-    @Assisted private val exit: () -> Unit,
+    private val exit: () -> Unit,
 ) : ComponentContext by componentContext,
     MainComponent {
-
-    @ContributesBinding(AppScope::class)
-    @AssistedFactory
-    fun interface Factory : MainComponent.Factory {
-        override fun create(componentContext: ComponentContext, exit: () -> Unit): MainComponentImpl
-    }
 
     private val coroutineScope = componentCoroutineScope()
     private var exitJob: Job? = null
