@@ -6,20 +6,16 @@ import io.supabase.auth.exception.AuthErrorCode
 import io.supabase.auth.exception.AuthRestException
 import io.supabase.exceptions.HttpRequestException
 import io.supabase.exceptions.RestException
+import ru.pavlig43.peshehod.data.network.AppMessage
 import kotlin.coroutines.cancellation.CancellationException
 
-enum class AuthError {
+sealed interface AuthMessage : AppMessage {
+    data object CheckEmail : AuthMessage
+}
+
+enum class AuthError : AuthMessage {
     InvalidEmail,
-    EmptyPassword,
-    WeakPassword,
-    SamePassword,
-    InvalidCredentials,
-    EmailAlreadyExists,
-    EmailNotConfirmed,
-    InvalidOrExpiredCode,
     TooManyRequests,
-    NotEqualPassword,
-    EmptyResetToken,
     Network,
     Server,
     ProviderError,
@@ -27,27 +23,11 @@ enum class AuthError {
     Unknown,
 }
 
-@Suppress("CyclomaticComplexMethod")
 internal fun Throwable.toAuthError(): AuthError = when (this) {
     is CancellationException -> throw this
 
     is AuthRestException -> when (errorCode) {
-        AuthErrorCode.EmailExists,
-        AuthErrorCode.UserAlreadyExists,
-        -> AuthError.EmailAlreadyExists
-
-        AuthErrorCode.WeakPassword -> AuthError.WeakPassword
-
-        AuthErrorCode.SamePassword -> AuthError.SamePassword
-
         AuthErrorCode.EmailAddressInvalid -> AuthError.InvalidEmail
-
-        AuthErrorCode.InvalidCredentials -> AuthError.InvalidCredentials
-
-        AuthErrorCode.EmailNotConfirmed -> AuthError.EmailNotConfirmed
-
-        AuthErrorCode.OtpExpired -> AuthError.InvalidOrExpiredCode
-
         AuthErrorCode.OverEmailSendRateLimit,
         AuthErrorCode.OverRequestRateLimit,
         -> AuthError.TooManyRequests

@@ -7,7 +7,6 @@ build/
 local.properties
 .env
 .env.*
-!.env.example
 *.jks
 *.keystore
 *.p12
@@ -16,8 +15,6 @@ DerivedData/
 Pods/
 iosApp/Podfile.lock
 iosApp/*.xcworkspace/
-server/data/
-server/uploads/
 aliexpress-parser/products.md
 aliexpress-parser/debug/
 aliexpress-parser/playwright-data/

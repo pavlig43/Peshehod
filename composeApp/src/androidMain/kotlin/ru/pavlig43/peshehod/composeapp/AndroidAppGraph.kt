@@ -10,12 +10,13 @@ import ru.pavlig43.peshehod.composeapp.di.AppGraph
 import ru.pavlig43.peshehod.data.database.PeshehodDatabase
 import ru.pavlig43.peshehod.data.database.getDatabase
 import ru.pavlig43.peshehod.data.database.getDatabaseBuilder
+import ru.pavlig43.peshehod.data.network.NetworkConfig
 
 @DependencyGraph(AppScope::class)
 internal interface AndroidAppGraph : AppGraph {
     @DependencyGraph.Factory
     fun interface Factory {
-        fun create(@Provides context: Context): AndroidAppGraph
+        fun create(@Provides context: Context, @Provides config: NetworkConfig): AndroidAppGraph
     }
 
     @SingleIn(AppScope::class)
@@ -23,4 +24,5 @@ internal interface AndroidAppGraph : AppGraph {
     fun providesDataBase(context: Context): PeshehodDatabase = getDatabase(getDatabaseBuilder(context))
 }
 
-fun createAndroidAppGraph(context: Context): AppGraph = createGraphFactory<AndroidAppGraph.Factory>().create(context)
+fun createAndroidAppGraph(context: Context, config: NetworkConfig): AppGraph =
+    createGraphFactory<AndroidAppGraph.Factory>().create(context, config)

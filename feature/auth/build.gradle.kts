@@ -9,7 +9,9 @@ plugins {
 }
 
 commonMainDependencies {
+    implementation(projects.data.network)
     implementation(projects.theme)
     implementation(projects.utils)
     implementation(libs.supabase.auth)
+    api(libs.supabase.compose.auth)
 }

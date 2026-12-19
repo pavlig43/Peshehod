@@ -6,19 +6,11 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.supabase.SupabaseClient
-import ru.pavlig43.peshehod.composeapp.BuildKonfig
+import ru.pavlig43.peshehod.data.network.MessageManager
 import ru.pavlig43.peshehod.data.network.NetworkConfig
+import ru.pavlig43.peshehod.data.network.SessionRepository
+import ru.pavlig43.peshehod.data.network.SessionRepositoryImpl
 import ru.pavlig43.peshehod.data.network.createClient
-import ru.pavlig43.peshehod.data.network.createRecoveryClient
-import ru.pavlig43.peshehod.feature.auth.data.Recovery
-
-@BindingContainer
-@ContributesTo(AppScope::class)
-object NetworkConfigProvider {
-
-    @Provides
-    fun provideNetworkConfig(): NetworkConfig = NetworkConfig(BuildKonfig.API_URL, BuildKonfig.API_KEY)
-}
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -27,9 +19,14 @@ object SupabaseClientProvider {
     @Provides
     @SingleIn(AppScope::class)
     fun provideSupabaseClient(config: NetworkConfig): SupabaseClient =
-        createClient(config) // Metro передаёт конфигурацию
+        createClient(config)
 
     @Provides
-    @Recovery
-    fun provideRecoveryClient(config: NetworkConfig): SupabaseClient = createRecoveryClient(config)
+    @SingleIn(AppScope::class)
+    fun provideMessageManager(): MessageManager = MessageManager()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSessionRepository(client: SupabaseClient): SessionRepository =
+        SessionRepositoryImpl(client)
 }

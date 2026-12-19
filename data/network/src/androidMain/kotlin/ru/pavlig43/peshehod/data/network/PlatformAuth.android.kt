@@ -1,11 +1,16 @@
 package ru.pavlig43.peshehod.data.network
 
-import io.supabase.SupabaseClientBuilder
-import io.supabase.compose.auth.ComposeAuth
-import io.supabase.compose.auth.googleNativeLogin
+import android.content.Intent
+import io.supabase.SupabaseClient
+import io.supabase.auth.handleDeeplinks
+import kotlinx.coroutines.CancellationException
 
-internal actual fun SupabaseClientBuilder.installPlatformAuth() {
-    install(ComposeAuth) {
-        googleNativeLogin(serverClientId = "YOUR_WEB_CLIENT_ID")
-    }
+/**
+ * Supabase разбирает ссылку и передаёт ошибки из неё в [SessionRepository.errorFlow].
+ * Если обмен кода на сессию не удался, вызывает [onError].
+ */
+fun SupabaseClient.handleMagicLink(intent: Intent, onError: (SessionError) -> Unit) {
+    handleDeeplinks(intent, onError = { error ->
+        if (error !is CancellationException) onError(error.toSessionError())
+    })
 }

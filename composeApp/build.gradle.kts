@@ -1,6 +1,5 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
-import ru.pavlig43.peshehod.buildlogic.androidMainDependencies
 import ru.pavlig43.peshehod.buildlogic.commonMainDependencies
 
 plugins {
@@ -25,15 +24,25 @@ commonMainDependencies {
     implementation(projects.data.database)
     implementation(projects.data.network)
     implementation(libs.supabase.auth)
+    api(libs.supabase.compose.auth)
+    implementation(projects.utils)
 }
-androidMainDependencies {
-    implementation(libs.supabase.compose.auth)
-}
+
 buildkonfig {
     packageName = "ru.pavlig43.peshehod.composeapp"
 
     defaultConfigs {
+        val key = providers.gradleProperty("API_KEY").get()
+        require(key.matches(Regex("sb_publishable_[A-Za-z0-9_-]+"))) { "API_KEY must be a publishable key." }
         buildConfigField(STRING, "API_URL", providers.gradleProperty("API_URL").get())
-        buildConfigField(STRING, "API_KEY", providers.gradleProperty("API_KEY").get())
+        buildConfigField(STRING, "API_KEY", key)
+    }
+
+    // Android supplies NetworkConfig from the selected application variant.
+    targetConfigs {
+        create("android") {
+            buildConfigField(STRING, "API_URL", "")
+            buildConfigField(STRING, "API_KEY", "")
+        }
     }
 }

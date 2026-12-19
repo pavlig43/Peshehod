@@ -1,6 +1,6 @@
 # Peshehod
 
-Kotlin Multiplatform-приложение для пеших маршрутов. Android запускает общий Compose UI; iOS подключает тот же `Shared` framework. Сервер — отдельная Spring Boot-сборка.
+Приложение для пеших маршрутов на Kotlin Multiplatform. Android и iOS используют общий интерфейс Compose и Supabase Auth. Локальные данные приложения остаются в Room.
 
 Текущий порядок работ и схема хранения описаны в [PLAN.md](PLAN.md).
 
@@ -9,17 +9,151 @@ Kotlin Multiplatform-приложение для пеших маршрутов. 
 ## Что нужно
 
 - JDK 21;
-- Android SDK 37;
-- Docker для PostgreSQL;
+- Android SDK 37.2 и Platform Tools с `adb`;
+- для локальной разработки на Windows — Docker Desktop с WSL 2 и [Supabase CLI](https://github.com/supabase/cli/releases/tag/v3.6.0) 3.6.0 в PATH;
 - Mac с Xcode 26.6 для местного запуска iOS. Для проверки через GitHub Actions Mac не нужен.
 
-## Клиент
+## Локальный запуск
+
+Запустите Docker Desktop. Откройте эмулятор или подключите телефон по USB или Wi-Fi.
+Из корня проекта в PowerShell 7 выполните
 
 ```powershell
-.\gradlew.bat clean check :androidApp:assembleDebug
+.\start-local.ps1
 ```
 
-Debug-клиент Android обращается к `http://10.0.2.2:8080`.
+При первом запуске CLI скачает образы Docker. Скрипт проверит сеть `peshehod-local`,
+запустит Supabase и запишет открытый ключ в `supabase/.temp/publishable-key` вне Git.
+Затем он направит порт 54321 каждого подключённого устройства на компьютер через `adb reverse`.
+После подключения нового устройства или разрыва связи запустите скрипт ещё раз.
+
+| Сервис | Адрес на компьютере |
+| --- | --- |
+| API | `http://127.0.0.1:54321` |
+| PostgreSQL | `127.0.0.1:54322` |
+| [Studio](http://127.0.0.1:54323) | `http://127.0.0.1:54323` |
+| [Mailpit](http://127.0.0.1:54324) | `http://127.0.0.1:54324` |
+
+Для запуска используйте скрипт. При прямом вызове `supabase start` Docker Desktop 29
+может открыть порты в домашней сети даже с настройкой `host_binding_ipv4`.
+Скрипт собирает [LoopbackDocker.cs](supabase/LoopbackDocker.cs) штатным компилятором
+.NET Framework в Windows. Только на время запуска CLI этот помощник добавляет
+`127.0.0.1` к каждому публикуемому порту. Системные настройки Docker не меняются.
+CLI 3.6.0 выводит общее предупреждение о `0.0.0.0`. Скрипт проверяет привязки
+через `docker ps` и останавливает проект, если видит открытый наружу порт.
+
+### Телефон по USB или Wi-Fi
+
+Для USB включите отладку по USB, подключите телефон и разрешите отладку с этого компьютера.
+Проверьте через `adb devices`, что рядом с телефоном стоит `device`.
+
+Для Wi-Fi включите беспроводную отладку. Для первого сопряжения выберите в Android Studio
+**Pair Devices Using Wi-Fi** или выполните `adb pair IP:порт_сопряжения` и введите код.
+Если телефон не появился в `adb devices`, передайте скрипту адрес и порт подключения
+с основного экрана беспроводной отладки. Замените данные в примере своими.
+
+```powershell
+.\start-local.ps1 -Phone 192.168.1.10:37541
+```
+
+### Варианты Android
+
+В Android Studio откройте **Build Variants** и выберите вариант модуля `androidApp`.
+
+| Вариант | Сервер | Суффикс приложения |
+| --- | --- | --- |
+| `local` | `http://127.0.0.1:54321` через ADB | `.local` |
+| `debug` | Supabase Free | `.debug` |
+| `release` | Будущий собственный сервер с HTTPS | Без суффикса |
+
+«Пешеход Локально» и «Пешеход» можно установить вместе. У каждой версии свои данные
+и сеанс входа. Приложение разрешает HTTP только в `local` для `127.0.0.1`.
+
+Для `debug` и iOS заданы `API_URL` и открытый `API_KEY` проекта Free.
+На Android кнопка Google активна во всех сборках. Для проверки входа в `debug`
+включите Google в Supabase Free и укажите OAuth Web Client ID в свойстве
+`GOOGLE_WEB_CLIENT_ID` в `~/.gradle/gradle.properties`.
+Для `release` отдельно задайте `RELEASE_API_URL` и `RELEASE_API_KEY` там же или в CI.
+Без этих значений сборка выпуска остановится. Клиент принимает только открытые
+ключи `sb_publishable_…`. Не передавайте ему пароли БД, `service_role` и `sb_secret_…`.
+
+### Вход по ссылке на Android `local`
+
+После правок [конфига](supabase/config.jsonc) или [писем](supabase/templates)
+перезапустите локальный Supabase из корня проекта в PowerShell 7. Если сервер
+уже остановлен, пропустите первую команду. Скрипт остановки сохраняет данные.
+
+```powershell
+.\stop-local.ps1
+.\start-local.ps1
+```
+
+На компьютере проверьте связь с телефоном и направьте оба порта через ADB.
+Порт API уже настраивает скрипт запуска. Команду можно повторить после разрыва связи.
+
+```powershell
+adb devices
+adb reverse tcp:54321 tcp:54321
+adb reverse tcp:54324 tcp:54324
+adb reverse --list
+```
+
+Если устройств несколько, в каждой команде `reverse` укажите телефон через
+`adb -s <серийный_номер> reverse ...`. Откройте на телефоне
+[Mailpit](http://127.0.0.1:54324). Порты в локальную сеть открывать не нужно.
+После проверки уберите доступ к почте командой `adb reverse --remove tcp:54324`.
+
+#### Что нужно приложению
+
+- Адрес API — `http://127.0.0.1:54321`. Открытый ключ `sb_publishable_…` берите
+  из `supabase/.temp/publishable-key` после запуска. Для `local` нужен доступ по HTTP к `127.0.0.1`.
+- В Auth задайте `flowType = FlowType.PKCE`, `scheme = "ru.pavlig43.peshehod.local"`,
+  `host = "auth"`. Для регистрации и входа вызывайте
+  `signInWith(OTP, redirectUrl = "ru.pavlig43.peshehod.local://auth")`
+  с полями `email` и `createUser = true`.
+- В Android нужен фильтр ссылок для этой схемы и хоста с действием `VIEW` и категориями
+  `DEFAULT` и `BROWSABLE`. Передавайте входящий Intent в `supabase.handleDeeplinks(intent)`
+  при запуске и в `onNewIntent`, если приложение уже открыто.
+
+В [схеме CLI 3.6.0](https://github.com/supabase/cli/blob/v3.6.0/apps/cli/schemas/config/v1.json)
+`api.external_url` задаёт адрес API. Кнопка в письме использует
+[`{{ .ConfirmationURL }}`](https://supabase.com/docs/guides/auth/auth-email-templates)
+и ведёт на `http://127.0.0.1:54321/auth/v1/verify`. После проверки Auth возвращает
+пользователя на `ru.pavlig43.peshehod.local://auth?code=…`. Адрес без параметров
+задан как [адрес возврата](https://supabase.com/docs/guides/auth/redirect-urls)
+по умолчанию в `auth.site_url` и явно разрешён в `auth.additional_redirect_urls`.
+[Kotlin SDK](https://supabase.com/docs/reference/kotlin/initializing) должен обменять
+код на сеанс с помощью секрета PKCE, который сохранил при запросе ссылки.
+
+#### Как проверить вход
+
+1. В «Пешеход Локально» запросите ссылку для нового адреса. До перехода по ссылке
+   сеанса быть не должно. В Mailpit на том же телефоне откройте письмо
+   «Пешеход — подтверждение почты» (`confirmation`). Для ещё не подтверждённого
+   адреса тоже используется этот шаблон.
+2. Проверьте русский и английский тексты. Нажмите «Войти в Пешеход».
+   Ожидается возврат в приложение с активным сеансом без пароля и ввода кода.
+   В Studio на компьютере в **Authentication → Users** проверьте, что почта подтверждена.
+3. Выйдите из аккаунта. Спустя минуту после первого запроса введите тот же адрес.
+   Ожидается письмо «Пешеход — ссылка для входа» (`magic_link`).
+   Нажмите ту же кнопку и проверьте вход в тот же аккаунт.
+4. Для проверки лимита выйдите, подождите минуту и запросите ссылку на тот же
+   подтверждённый адрес. Не открывая письмо, повторите запрос раньше чем через
+   60 секунд. Новое письмо не должно прийти. Если запрос дошёл до Auth, ожидается
+   HTTP 429. Таймер кнопки сам по себе не проверяет сервер. Через 60 секунд
+   после последней отправки запросите ссылку снова и откройте только последнее письмо.
+   Новый запрос может заменить секрет PKCE для старой ссылки.
+
+Общий лимит Auth — 100 писем в час. Письма остаются в Mailpit на компьютере.
+В конфиге явно указан внутренний SMTP Mailpit, чтобы CLI применил лимит.
+Значения `mailpit` в полях логина и пароля — заглушки для локальной почты.
+
+### Сборка и остановка
+
+```powershell
+.\gradlew.bat checkLocalization :androidApp:assembleLocal :androidApp:assembleDebug
+.\stop-local.ps1
+```
 
 ## Проверка версий зависимостей
 
@@ -35,10 +169,9 @@ Linux/macOS:
 ./gradlew dependencyUpdates --no-configuration-cache --console=plain
 ```
 
-[Gradle Versions Plugin 0.66.0](https://github.com/ben-manes/gradle-versions-plugin/blob/v0.66.0/README.md)
-проверяет корневую сборку и её модули (`androidApp`, `shared`). Сервер — отдельная
-сборка, эта команда его не проверяет. Задача не меняет версии зависимостей и Wrapper;
-предварительные выпуски не попадают в список обновлений, даже если текущая версия
+[Gradle Versions Plugin](https://github.com/ben-manes/gradle-versions-plugin)
+проверяет корневую сборку и её модули. Задача не меняет версии зависимостей и Wrapper.
+Предварительные выпуски не попадают в список обновлений, даже если текущая версия
 уже содержит alpha, beta или RC.
 
 Отчёты сохраняются в `build/dependencyUpdates/report.txt` и
@@ -49,7 +182,7 @@ Linux/macOS:
 `datetime` остаётся на `0.8.0`: вариант `0.8.0-0.6.x-compat` нужен для старого API,
 это не новая версия библиотеки.
 
-Проверка кода работает на Detekt `2.0.0-alpha.6` и Compose Rules `0.6.8`:
+Для проверки кода через Detekt и Compose Rules выполните
 
 ```powershell
 .\gradlew.bat detektAll --no-configuration-cache --console=plain
@@ -57,7 +190,7 @@ Linux/macOS:
 
 На Linux/macOS замените `.\gradlew.bat` на `./gradlew`. Общий список замечаний —
 `build/reports/detekt/detektAll.txt`; отчёты HTML, Markdown, SARIF и Checkstyle —
-в `androidApp/build/reports/detekt/` и `shared/build/reports/detekt/`.
+в `androidApp/build/reports/detekt/` и `composeApp/build/reports/detekt/`.
 Проверка охватывает Kotlin-исходники всех платформ, тесты и файлы сборки модулей;
 отдельные задачи компиляций добавляют анализ типов. Повторные проверки тех же
 исходников по наборам `SourceSet` отключены. Замечания не прерывают сборку
@@ -66,16 +199,22 @@ Linux/macOS:
 Detekt 1. Настройки используют правила Detekt 2 по умолчанию и прежние исключения
 проекта вместо полной копии старого конфига.
 
-## Сервер
+## Миграции Supabase
+
+Таблицы, функции, права и политики RLS добавляйте через SQL в `supabase/migrations`.
+CLI 3.6.0 создаст каталог вместе с первой миграцией. Пример
 
 ```powershell
-docker compose up -d
-Set-Location server
-.\gradlew.bat test
-.\gradlew.bat bootRun --args='--spring.profiles.active=local'
+supabase migration new add_routes
+# Заполните созданный SQL-файл перед применением.
+supabase migration up
 ```
 
-Проверка после запуска: `GET http://localhost:8080/actuator/health`.
+Проверьте доступ без входа, под владельцем и под другим пользователем.
+Для Free проверьте целевой проект и список изменений через
+`supabase db push --remote=<project-ref> --dry-run`, затем примените те же файлы
+без `--dry-run`. На своём сервере используйте тот же набор миграций по порядку.
+Настройки Auth и шаблоны `supabase/templates` переносите отдельно от SQL.
 
 ## iOS
 
