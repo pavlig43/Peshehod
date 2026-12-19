@@ -3,9 +3,11 @@ package ru.pavlig43.peshehod.feature.auth.component
 import androidx.compose.foundation.text.input.TextFieldState
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.getOrCreateSimple
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,6 +52,10 @@ interface AuthComponent {
     val emailState: TextFieldState
 
     val onGuestScreen: () -> Unit
+
+    fun interface Factory {
+        fun create(componentContext: ComponentContext, onGuestScreen: () -> Unit): AuthComponent
+    }
 }
 
 /** Состояние запроса на экране входа. */
@@ -70,9 +76,10 @@ class AuthComponentImpl(
 ) : AuthComponent,
     ComponentContext by componentContext {
 
+    @ContributesBinding(AppScope::class)
     @AssistedFactory
-    fun interface Factory {
-        fun create(componentContext: ComponentContext, onGuestScreen: () -> Unit): AuthComponentImpl
+    fun interface Factory : AuthComponent.Factory {
+        override fun create(componentContext: ComponentContext, onGuestScreen: () -> Unit): AuthComponentImpl
     }
 
     private val coroutineScope = componentCoroutineScope()
