@@ -5,9 +5,9 @@ final class LaunchTests: XCTestCase {
     func testEnglishLoginAndGuest() {
         checkLaunch(
             language: "en", locale: "en_US",
-            signIn: "Sign in", register: "Create account", reset: "Forgot password?",
+            signIn: "Sign in",
             google: "Sign in with Google", vk: "Sign in with VK",
-            browse: "Browse routes without signing in", guest: "Guest"
+            browse: "Browse routes without signing in", guest: "Main"
         )
     }
 
@@ -15,16 +15,16 @@ final class LaunchTests: XCTestCase {
     func testRussianLoginAndGuest() {
         checkLaunch(
             language: "ru", locale: "ru_RU",
-            signIn: "Войти", register: "Создать аккаунт", reset: "Забыли пароль?",
+            signIn: "Войти",
             google: "Войти через Google", vk: "Войти через VK",
-            browse: "Смотреть маршруты без входа", guest: "Гость"
+            browse: "Смотреть маршруты без входа", guest: "Главная"
         )
     }
 
     @MainActor
     private func checkLaunch(
         language: String, locale: String,
-        signIn: String, register: String, reset: String,
+        signIn: String,
         google: String, vk: String, browse: String, guest: String
     ) {
         continueAfterFailure = false
@@ -35,14 +35,11 @@ final class LaunchTests: XCTestCase {
 
         XCTAssertTrue(app.buttons[signIn].waitForExistence(timeout: 30), app.debugDescription)
         capture("login-\(language)")
-        XCTAssertTrue(app.buttons[register].exists)
-        XCTAssertTrue(app.buttons[reset].exists)
 
         let browseButton = app.buttons[browse]
         if !browseButton.isHittable { app.swipeUp() }
         XCTAssertTrue(app.buttons[vk].exists)
         XCTAssertTrue(app.buttons[google].exists)
-        XCTAssertFalse(app.buttons[google].isEnabled)
         XCTAssertTrue(browseButton.isHittable)
         browseButton.tap()
 

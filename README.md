@@ -70,7 +70,7 @@ CLI 3.6.0 выводит общее предупреждение о `0.0.0.0`. �
 и сеанс входа. Приложение разрешает HTTP только в `local` для `127.0.0.1`.
 
 Для `debug` и iOS заданы `API_URL` и открытый `API_KEY` проекта Free.
-На Android кнопка Google активна во всех сборках. Для проверки входа в `debug`
+Вход через Google пока не настроен ни на Android, ни на iOS. Для проверки в Android `debug`
 включите Google в Supabase Free и укажите OAuth Web Client ID в свойстве
 `GOOGLE_WEB_CLIENT_ID` в `~/.gradle/gradle.properties`.
 Для `release` отдельно задайте `RELEASE_API_URL` и `RELEASE_API_KEY` там же или в CI.
@@ -221,8 +221,12 @@ supabase migration up
 Минимальная версия iOS — 15.5. На Mac с Apple Silicon откройте
 `iosApp/iosApp.xcodeproj`, выберите схему `iosApp` и симулятор iPhone.
 Перед компиляцией Swift Xcode собирает статический `Shared.framework` из `:composeApp`.
-Вход по почте, регистрация и сброс пароля используют общий код Supabase.
-На iOS кнопка Google пока недоступна. Вход через VK ещё не подключён.
+
+Для входа по ссылке из письма откройте в проекте Supabase Free
+**Authentication → URL Configuration → [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)**.
+Добавьте `ru.pavlig43.peshehod://auth`, если адреса ещё нет в списке.
+Откройте письмо на том же iPhone, где запросили ссылку. Приложение передаст ссылку
+в Supabase SDK, который обменяет код на сеанс.
 
 ### Проверка без Mac
 
