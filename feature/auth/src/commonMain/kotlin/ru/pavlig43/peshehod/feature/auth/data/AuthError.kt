@@ -28,6 +28,7 @@ internal fun Throwable.toAuthError(): AuthError = when (this) {
 
     is AuthRestException -> when (errorCode) {
         AuthErrorCode.EmailAddressInvalid -> AuthError.InvalidEmail
+
         AuthErrorCode.OverEmailSendRateLimit,
         AuthErrorCode.OverRequestRateLimit,
         -> AuthError.TooManyRequests

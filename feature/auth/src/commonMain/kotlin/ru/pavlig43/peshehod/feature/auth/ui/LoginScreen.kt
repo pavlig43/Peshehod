@@ -43,11 +43,7 @@ import ru.pavlig43.peshehod.theme.PeshehodTheme
 
 /** Запускает вход через Google и передаёт результат в [AuthComponent]. */
 @Composable
-fun LoginScreen(
-    component: AuthComponent,
-    composeAuth: ComposeAuth,
-    modifier: Modifier = Modifier,
-) {
+fun LoginScreen(component: AuthComponent, composeAuth: ComposeAuth, modifier: Modifier = Modifier) {
     val authState by component.authState.collectAsState()
     val action = composeAuth.rememberSignInWithGoogle(
         onResult = { result ->

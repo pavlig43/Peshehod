@@ -21,6 +21,7 @@ kotlin.targets.withType<KotlinNativeTarget>().configureEach {
 commonMainDependencies {
     implementation(projects.theme)
     implementation(projects.feature.auth)
+    implementation(projects.feature.main)
     implementation(projects.data.database)
     implementation(projects.data.network)
     implementation(libs.supabase.auth)

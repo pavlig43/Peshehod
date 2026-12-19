@@ -72,10 +72,7 @@ class AuthComponentImpl(
 
     @AssistedFactory
     fun interface Factory {
-        fun create(
-            componentContext: ComponentContext,
-            onGuestScreen: () -> Unit,
-        ): AuthComponentImpl
+        fun create(componentContext: ComponentContext, onGuestScreen: () -> Unit): AuthComponentImpl
     }
 
     private val coroutineScope = componentCoroutineScope()
@@ -91,8 +88,7 @@ class AuthComponentImpl(
         mutableMapOf<String, TimeMark>()
     }
 
-    override fun onGoogleSignInStarted(): Boolean =
-        _authState.compareAndSet(AuthState.Idle, AuthState.Loading)
+    override fun onGoogleSignInStarted(): Boolean = _authState.compareAndSet(AuthState.Idle, AuthState.Loading)
 
     override fun onGoogleResult(error: AuthError?) {
         _authState.update { AuthState.Idle }
@@ -106,6 +102,7 @@ class AuthComponentImpl(
      * После успешной отправки запоминает адрес на 60 секунд. Регистр букв не учитывает.
      * При повторном нажатии за это время напоминает проверить почту.
      */
+    @Suppress("ReturnCount")
     override fun sendMagicLink() {
         val email = emailState.text.toString().trim()
         if (!email.isValidEmail()) {
@@ -136,5 +133,4 @@ class AuthComponentImpl(
     }
 }
 
-private fun String.isValidEmail(): Boolean =
-    Regex("""[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+""").matches(this)
+private fun String.isValidEmail(): Boolean = Regex("""[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+""").matches(this)

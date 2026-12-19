@@ -16,6 +16,8 @@ import ru.pavlig43.peshehod.data.network.SessionRepository
 import ru.pavlig43.peshehod.data.network.SessionState
 import ru.pavlig43.peshehod.feature.auth.component.AuthComponent
 import ru.pavlig43.peshehod.feature.auth.component.AuthComponentImpl
+import ru.pavlig43.peshehod.feature.main.component.MainComponent
+import ru.pavlig43.peshehod.feature.main.component.MainComponentImpl
 import ru.pavlig43.utils.componentCoroutineScope
 
 interface RootComponent {
@@ -28,12 +30,12 @@ interface RootComponent {
         data class Auth(val component: AuthComponent) : Child
 
         data object Splash : Child
-        data object Main : Child
+        data class Main(val component: MainComponent) : Child
     }
 }
 
 /**
- * Выбирает экран по состоянию сессии. При сбое обновления оставляет доступ к главной.
+ * Выбирает первый экран по сессии. С главной к форме входа возвращает кнопка выхода.
  * В гостевом режиме главная открыта поверх формы, чтобы «Назад» вернуло к входу.
  */
 class DefaultRootComponent(
@@ -65,7 +67,14 @@ class DefaultRootComponent(
             ),
         )
 
-        Config.Main -> RootComponent.Child.Main
+        Config.Main -> RootComponent.Child.Main(
+            MainComponentImpl(
+                componentContext = context,
+                sessionRepository = sessionRepository,
+                exit = { navigation.replaceAll(Config.Auth) },
+            ),
+        )
+
         Config.Splash -> RootComponent.Child.Splash
     }
 
@@ -74,15 +83,16 @@ class DefaultRootComponent(
             sessionRepository.authFlow().collect { state ->
                 when (state) {
                     SessionState.Initializing -> navigation.replaceAll(Config.Splash)
-                    SessionState.Authenticated,
-                    SessionState.RefreshFailure -> navigation.replaceAll(Config.Main)
 
                     SessionState.NotAuthenticated -> {
-                        val stack = childStack.value
-                        val isGuest = stack.active.instance == RootComponent.Child.Main &&
-                            stack.backStack.lastOrNull()?.instance is RootComponent.Child.Auth
-                        if (!isGuest) navigation.replaceAll(Config.Auth)
+                        if (childStack.value.active.instance == RootComponent.Child.Splash) {
+                            navigation.replaceAll(Config.Auth)
+                        }
                     }
+
+                    SessionState.Authenticated,
+                    SessionState.RefreshFailure,
+                    -> navigation.replaceAll(Config.Main)
                 }
             }
         }

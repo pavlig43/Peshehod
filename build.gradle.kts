@@ -118,7 +118,7 @@ val runningDetektAll = gradle.startParameter.taskNames.any { it.substringAfterLa
 
 val detektAll = tasks.register<DetektAllTask>("detektAll") {
     group = "verification"
-    description = "Runs every Detekt check registered in the project."
+    description = "Runs Detekt checks, including Android release when its API URL and key are set."
     dependsOn(prepareDetektAllReports)
     failures.set(detektFailures)
     usesService(detektFailures)
@@ -144,8 +144,13 @@ subprojects {
         }
     }
 
+    val skipReleaseCheck = path == ":androidApp" && listOf("RELEASE_API_URL", "RELEASE_API_KEY").any {
+        providers.gradleProperty(it).orNull.isNullOrBlank()
+    }
     val detektChecks = tasks.withType<Detekt>().matching { task ->
-        task.name != "detektAutoFix" && !task.name.endsWith("SourceSet")
+        task.name != "detektAutoFix" &&
+            !task.name.endsWith("SourceSet") &&
+            !(skipReleaseCheck && task.name == "detektRelease")
     }
     detektAll.configure {
         dependsOn(detektChecks)

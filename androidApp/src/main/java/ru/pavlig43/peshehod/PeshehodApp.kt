@@ -13,7 +13,7 @@ class PeshehodApp : Application() {
                 url = BuildConfig.API_URL,
                 key = BuildConfig.API_KEY,
                 scheme = BuildConfig.APPLICATION_ID,
-                googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID
+                googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
             ),
         )
     }

@@ -7,22 +7,28 @@ import io.supabase.auth.auth
 import io.supabase.auth.event.AuthEvent
 import io.supabase.auth.exception.AuthErrorCode
 import io.supabase.auth.exception.AuthRestException
-import io.supabase.auth.status.RefreshFailureCause
 import io.supabase.auth.status.SessionStatus
 import io.supabase.exceptions.HttpRequestException
 import io.supabase.exceptions.RestException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 
 interface SessionRepository {
+    val isGuest: Boolean
+
     /** Сообщает о смене состояния сессии для выбора экрана. */
     fun authFlow(): Flow<SessionState>
 
-    /** Передаёт ошибки из ссылки и ошибки обновления сессии независимо от навигации. */
+    /** Передаёт ошибки входа по ссылке. Сбои фонового обновления остаются в authFlow(). */
     fun errorFlow(): Flow<SessionError>
+
+    /** При сбое запроса завершает сессию на устройстве. */
+    suspend fun signOut()
 }
 
 sealed interface SessionState {
@@ -39,31 +45,32 @@ enum class SessionError : AppMessage {
     Unknown,
 }
 
-class SessionRepositoryImpl(
-    private val client: SupabaseClient
-) : SessionRepository {
-    override fun authFlow(): Flow<SessionState> {
-        return client.auth.sessionStatus.map { status ->
-            when (status) {
-                is SessionStatus.Authenticated -> SessionState.Authenticated
-                SessionStatus.Initializing -> SessionState.Initializing
-                is SessionStatus.NotAuthenticated -> SessionState.NotAuthenticated
-                is SessionStatus.RefreshFailure -> SessionState.RefreshFailure
-            }
-        }.distinctUntilChanged()
-    }
+class SessionRepositoryImpl(private val client: SupabaseClient) : SessionRepository {
+    override val isGuest: Boolean
+        get() = client.auth.sessionStatus.value is SessionStatus.NotAuthenticated
+
+    override fun authFlow(): Flow<SessionState> = client.auth.sessionStatus.map { status ->
+        when (status) {
+            is SessionStatus.Authenticated -> SessionState.Authenticated
+            SessionStatus.Initializing -> SessionState.Initializing
+            is SessionStatus.NotAuthenticated -> SessionState.NotAuthenticated
+            is SessionStatus.RefreshFailure -> SessionState.RefreshFailure
+        }
+    }.distinctUntilChanged()
 
     @OptIn(SupabaseExperimental::class)
-    override fun errorFlow(): Flow<SessionError> {
-        return client.auth.events.map { event ->
-            when (event) {
-                is AuthEvent.OtpError -> event.errorCode.toSessionError()
-                is AuthEvent.RefreshFailure ->
-                    when (event.cause) {
-                        is RefreshFailureCause.InternalServerError -> SessionError.Server
-                        is RefreshFailureCause.NetworkError -> SessionError.Network
-                    }
-            }
+    override fun errorFlow(): Flow<SessionError> = client.auth.events
+        .filterIsInstance<AuthEvent.OtpError>()
+        .map { event -> event.errorCode.toSessionError() }
+
+    override suspend fun signOut() {
+        try {
+            client.auth.signOut()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // При ошибке ответа сервера Supabase мог уже удалить сессию.
+            if (!isGuest) client.auth.clearSession()
         }
     }
 }
@@ -73,22 +80,28 @@ private fun AuthErrorCode?.toSessionError(): SessionError = when (this) {
     AuthErrorCode.OtpExpired,
     AuthErrorCode.FlowStateExpired,
     AuthErrorCode.FlowStateNotFound,
-    AuthErrorCode.BadCodeVerifier -> SessionError.InvalidOrExpiredLink
+    AuthErrorCode.BadCodeVerifier,
+    -> SessionError.InvalidOrExpiredLink
 
     else -> SessionError.Unknown
 }
 
 /** Определяет причину сбоя при обмене кода из ссылки на сессию. */
+@Suppress("MagicNumber")
 internal fun Throwable.toSessionError(): SessionError = when (this) {
     is HttpRequestException, is HttpRequestTimeoutException -> SessionError.Network
+
     // Supabase не нашёл сохранённый код проверки PKCE.
     is IllegalArgumentException -> SessionError.InvalidOrExpiredLink
+
+
     is RestException -> when {
         statusCode in 500..599 -> SessionError.Server
         this is AuthRestException -> errorCode.toSessionError()
         statusCode == 400 || statusCode == 422 -> SessionError.InvalidOrExpiredLink
         else -> SessionError.Unknown
     }
+
     else -> SessionError.Unknown
 }
 

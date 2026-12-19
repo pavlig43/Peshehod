@@ -23,9 +23,4 @@ fun createClient(config: NetworkConfig) = createSupabaseClient(
     }
 }
 
-data class NetworkConfig(
-    val url: String,
-    val key: String,
-    val scheme: String,
-    val googleWebClientId: String = ""
-)
+data class NetworkConfig(val url: String, val key: String, val scheme: String, val googleWebClientId: String = "")

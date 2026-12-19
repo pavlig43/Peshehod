@@ -26,11 +26,7 @@ import ru.pavlig43.peshehod.theme.PeshehodTheme
 
 
 @Composable
-internal fun AuthWithEmail(
-    emailState: TextFieldState,
-    onEnter: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun AuthWithEmail(emailState: TextFieldState, onEnter: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
             state = emailState,

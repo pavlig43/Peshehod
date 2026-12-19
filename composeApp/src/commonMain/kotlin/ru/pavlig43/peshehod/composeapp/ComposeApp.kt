@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,14 +22,12 @@ import io.supabase.compose.auth.ComposeAuth
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.rememberResourceEnvironment
-import org.jetbrains.compose.resources.stringResource
 import peshehod.theme.generated.resources.Res
 import peshehod.theme.generated.resources.auth_check_email
 import peshehod.theme.generated.resources.auth_error_invalid_or_expired_link
 import peshehod.theme.generated.resources.common_error_network
 import peshehod.theme.generated.resources.common_error_server
 import peshehod.theme.generated.resources.common_error_unknown
-import peshehod.theme.generated.resources.navigation_main
 import ru.pavlig43.peshehod.components.NocombroLabel
 import ru.pavlig43.peshehod.components.SnackBarPeshehod
 import ru.pavlig43.peshehod.data.network.SessionError
@@ -38,15 +35,12 @@ import ru.pavlig43.peshehod.feature.auth.data.AuthError
 import ru.pavlig43.peshehod.feature.auth.data.AuthMessage
 import ru.pavlig43.peshehod.feature.auth.ui.LoginScreen
 import ru.pavlig43.peshehod.feature.auth.ui.messageResource
+import ru.pavlig43.peshehod.feature.main.ui.MainScreen
 import ru.pavlig43.peshehod.theme.PeshehodTheme
 
 /** Показывает текущий экран и общий SnackBar поверх него. */
 @Composable
-fun ComposeApp(
-    component: RootComponent,
-    composeAuth: ComposeAuth,
-    modifier: Modifier = Modifier,
-) {
+fun ComposeApp(component: RootComponent, composeAuth: ComposeAuth, modifier: Modifier = Modifier) {
     val childStack by component.childStack.subscribeAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val environment by rememberUpdatedState(rememberResourceEnvironment())
@@ -78,8 +72,10 @@ fun ComposeApp(
                                 component = instance.component,
                                 composeAuth = composeAuth,
                             )
-                            RootComponent.Child.Main -> Text(stringResource(Res.string.navigation_main))
+
                             RootComponent.Child.Splash -> Splash()
+
+                            is RootComponent.Child.Main -> MainScreen(instance.component)
                         }
                     }
                     SnackBarPeshehod(snackbarHostState, Modifier.align(Alignment.TopCenter))
@@ -90,20 +86,18 @@ fun ComposeApp(
 }
 
 @Composable
-private fun Splash(
-    modifier: Modifier = Modifier
-){
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+private fun Splash(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         NocombroLabel()
     }
 }
+
 @PreviewLightDark
 @Composable
-private fun SplashPreview(){
+private fun SplashPreview() {
     PeshehodTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
             Splash()
         }
-
     }
 }

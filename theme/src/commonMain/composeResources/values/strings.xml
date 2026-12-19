@@ -8,6 +8,8 @@
     <string name="common_error_unknown">Unknown error</string>
     <string name="navigation_guest">Guest</string>
     <string name="navigation_main">Main</string>
+    <string name="navigation_routes">Routes</string>
+    <string name="navigation_profile">Profile</string>
     <string name="auth_email">Email</string>
     <string name="auth_sign_in">Sign in</string>
     <string name="auth_sign_in_with">Sign in with %1$s</string>

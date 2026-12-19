@@ -8,6 +8,8 @@
     <string name="common_error_unknown">Неизвестная ошибка</string>
     <string name="navigation_guest">Гость</string>
     <string name="navigation_main">Главная</string>
+    <string name="navigation_routes">Маршруты</string>
+    <string name="navigation_profile">Профиль</string>
     <string name="auth_email">Почта</string>
     <string name="auth_sign_in">Войти</string>
     <string name="auth_sign_in_with">Войти через %1$s</string>

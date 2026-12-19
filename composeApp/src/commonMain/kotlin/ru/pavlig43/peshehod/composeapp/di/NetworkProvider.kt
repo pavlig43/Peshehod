@@ -14,12 +14,11 @@ import ru.pavlig43.peshehod.data.network.createClient
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object SupabaseClientProvider {
+object NetworkProvider {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideSupabaseClient(config: NetworkConfig): SupabaseClient =
-        createClient(config)
+    fun provideSupabaseClient(config: NetworkConfig): SupabaseClient = createClient(config)
 
     @Provides
     @SingleIn(AppScope::class)
@@ -27,6 +26,5 @@ object SupabaseClientProvider {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideSessionRepository(client: SupabaseClient): SessionRepository =
-        SessionRepositoryImpl(client)
+    fun provideSessionRepository(client: SupabaseClient): SessionRepository = SessionRepositoryImpl(client)
 }

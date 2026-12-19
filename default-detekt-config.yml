@@ -24,6 +24,8 @@ ktlint:
 
 naming:
   FunctionNaming:
+    # Swift calls MainViewControllerKt.MainViewController() by name.
+    functionPattern: '[a-z][a-zA-Z0-9]*|MainViewController'
     ignoreAnnotated: ['Composable']
 
 potential-bugs:
