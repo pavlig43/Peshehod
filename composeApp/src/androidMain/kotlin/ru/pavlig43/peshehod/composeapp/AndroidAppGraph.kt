@@ -11,6 +11,8 @@ import ru.pavlig43.peshehod.data.database.PeshehodDatabase
 import ru.pavlig43.peshehod.data.database.getDatabase
 import ru.pavlig43.peshehod.data.database.getDatabaseBuilder
 import ru.pavlig43.peshehod.data.network.NetworkConfig
+import ru.pavlig43.peshehod.data.network.VkAuth
+import ru.pavlig43.peshehod.data.network.VkAuthRepository
 
 @DependencyGraph(AppScope::class)
 internal interface AndroidAppGraph : AppGraph {
@@ -22,6 +24,10 @@ internal interface AndroidAppGraph : AppGraph {
     @SingleIn(AppScope::class)
     @Provides
     fun providesDataBase(context: Context): PeshehodDatabase = getDatabase(getDatabaseBuilder(context))
+
+    @SingleIn(AppScope::class)
+    @Provides
+    fun provideVkAuthRepository(): VkAuthRepository = VkAuth()
 }
 
 fun createAndroidAppGraph(context: Context, config: NetworkConfig): AppGraph =

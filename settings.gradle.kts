@@ -1,3 +1,5 @@
+import java.net.URI
+
 rootProject.name = "Peshehod"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
@@ -19,6 +21,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url = URI("https://nexus-external.vkteam.ru/repository/maven/")
+        }
     }
 }
 

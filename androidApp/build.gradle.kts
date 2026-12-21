@@ -7,6 +7,15 @@ plugins {
 
 
 android {
+    defaultConfig {
+        val vkClientId = providers.gradleProperty("VK_CLIENT_ID").get()
+        val vkClientSecret = providers.gradleProperty("VK_CLIENT_SECRET").get()
+
+        manifestPlaceholders["VKIDClientID"] = vkClientId
+        manifestPlaceholders["VKIDClientSecret"] = vkClientSecret
+        manifestPlaceholders["VKIDRedirectHost"] = "vk.ru"
+        manifestPlaceholders["VKIDRedirectScheme"] = "vk$vkClientId"
+    }
     buildFeatures.buildConfig = true
     buildTypes {
         create("local") {
@@ -67,6 +76,7 @@ androidComponents.onVariants { variant ->
     fields.put("GOOGLE_WEB_CLIENT_ID", BuildConfigField("String", "\"$googleClientId\"", null))
 }
 
+
 dependencies {
     implementation(libs.decompose)
     implementation(libs.androidx.activity.compose)
@@ -76,4 +86,5 @@ dependencies {
     implementation(projects.composeApp)
     implementation(projects.data.network)
     implementation(libs.supabase.auth)
+    implementation(libs.vkIdSdk)
 }

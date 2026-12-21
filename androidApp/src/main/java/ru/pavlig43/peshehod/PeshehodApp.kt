@@ -1,6 +1,7 @@
 package ru.pavlig43.peshehod
 
 import android.app.Application
+import com.vk.id.VKID
 import ru.pavlig43.peshehod.composeapp.createAndroidAppGraph
 import ru.pavlig43.peshehod.composeapp.di.AppGraph
 import ru.pavlig43.peshehod.data.network.NetworkConfig
@@ -20,6 +21,7 @@ class PeshehodApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        VKID.init(this)
         appGraph
     }
 }

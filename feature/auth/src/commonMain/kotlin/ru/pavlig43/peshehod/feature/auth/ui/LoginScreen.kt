@@ -41,17 +41,16 @@ import ru.pavlig43.peshehod.feature.auth.ui.components.SocialAuth
 import ru.pavlig43.peshehod.feature.auth.ui.components.SocialProvider
 import ru.pavlig43.peshehod.theme.PeshehodTheme
 
-/** Запускает вход через Google и передаёт результат в [AuthComponent]. */
+/** Передаёт нажатия кнопок входа и результат Google в [AuthComponent]. */
 @Composable
 fun LoginScreen(component: AuthComponent, composeAuth: ComposeAuth, modifier: Modifier = Modifier) {
     val authState by component.authState.collectAsState()
     val action = composeAuth.rememberSignInWithGoogle(
         onResult = { result ->
             val error = when (result) {
-                NativeSignInResult.ClosedByUser -> AuthError.Cancelled
+                NativeSignInResult.ClosedByUser, is NativeSignInResult.Success -> null
                 is NativeSignInResult.Error -> AuthError.ProviderError
                 is NativeSignInResult.NetworkError -> AuthError.Network
-                is NativeSignInResult.Success -> null
             }
             component.onGoogleResult(error)
         },
@@ -63,6 +62,7 @@ fun LoginScreen(component: AuthComponent, composeAuth: ComposeAuth, modifier: Mo
             onSendMagicLink = component::sendMagicLink,
             onGuestScreen = component.onGuestScreen,
             emailState = component.emailState,
+            onVkSignIn = component::authWithVk,
             onGoogleSignIn = { if (component.onGoogleSignInStarted()) action.startFlow() },
         )
     }
@@ -77,6 +77,7 @@ private fun LoginScreen(
     onSendMagicLink: () -> Unit,
     onGuestScreen: () -> Unit,
     emailState: TextFieldState,
+    onVkSignIn: () -> Unit,
     onGoogleSignIn: () -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -109,7 +110,7 @@ private fun LoginScreen(
         Spacer(Modifier.padding(top = 24.dp))
         SocialAuth(
             provider = SocialProvider.VK,
-            onClick = { },
+            onClick = onVkSignIn,
         )
         Spacer(Modifier.padding(top = 24.dp))
         SocialAuth(
@@ -138,6 +139,7 @@ private fun LoginScreenPreview() {
                 onSendMagicLink = {},
                 onGuestScreen = {},
                 emailState = TextFieldState(),
+                onVkSignIn = {},
                 onGoogleSignIn = {},
             )
         }

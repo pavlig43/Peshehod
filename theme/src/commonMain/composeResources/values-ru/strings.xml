@@ -21,5 +21,4 @@
     <string name="auth_error_invalid_email">Проверьте адрес почты</string>
     <string name="auth_error_too_many_requests">Слишком много запросов. Попробуйте позже</string>
     <string name="auth_error_provider">Ошибка сервиса входа</string>
-    <string name="auth_error_cancelled">Вход отменён</string>
 </resources>

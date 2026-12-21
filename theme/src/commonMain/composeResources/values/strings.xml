@@ -21,5 +21,4 @@
     <string name="auth_error_invalid_email">Enter a valid email address</string>
     <string name="auth_error_too_many_requests">Too many requests. Try again later.</string>
     <string name="auth_error_provider">Sign-in service error</string>
-    <string name="auth_error_cancelled">Sign-in cancelled</string>
 </resources>

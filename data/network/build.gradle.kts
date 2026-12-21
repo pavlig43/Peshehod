@@ -14,6 +14,7 @@ commonMainDependencies {
 }
 androidMainDependencies {
     implementation(libs.ktor.client.okhttp)
+    implementation(libs.vkIdSdk)
 }
 iosMainDependencies {
     implementation(libs.ktor.client.darwin)

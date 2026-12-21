@@ -19,7 +19,6 @@ enum class AuthError : AuthMessage {
     Network,
     Server,
     ProviderError,
-    Cancelled,
     Unknown,
 }
 

@@ -18,7 +18,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-/** Управляет входом по ссылке из письма, входом через Google и переходом в гостевой режим. */
+/** Управляет входом по ссылке из письма, через VK ID и Google, а также гостевым режимом. */
 interface AuthComponent {
 
     /** Пока идёт запрос, экран показывает индикатор загрузки. */
@@ -30,6 +30,9 @@ interface AuthComponent {
      */
     fun sendMagicLink()
 
+    /** Запускает вход через VK ID и сообщает только об ошибке. */
+    fun authWithVk()
+
     /**
      * Экран вызывает этот метод перед запуском входа через Google.
      * Если вернулось `true`, экран запускает вход и передаёт результат в [onGoogleResult].
@@ -39,8 +42,7 @@ interface AuthComponent {
 
     /**
      * Снимает блокировку формы и обрабатывает результат входа через Google.
-     * При успехе экран передаёт `null`. Главную откроет RootComponent по состоянию сессии.
-     * Если пользователь закрыл окно Google, экран передаёт [AuthError.Cancelled].
+     * При успехе и отмене экран передаёт `null`. Главную откроет RootComponent по состоянию сессии.
      */
     fun onGoogleResult(error: AuthError?)
 
@@ -77,6 +79,20 @@ class AuthComponentImpl(
     /** Время успешной отправки для каждого адреса. Поворот экрана не сбрасывает паузу. */
     private val pendingEmails = instanceKeeper.getOrCreateSimple(key = "pendingEmails") {
         mutableMapOf<String, TimeMark>()
+    }
+
+    override fun authWithVk() {
+        if (!_authState.compareAndSet(AuthState.Idle, AuthState.Loading)) return
+        coroutineScope.launch {
+            try {
+                authRepository.authWithVk().onFailure { error ->
+                    // TODO: Передать ошибку в лог и Crashlytics без токенов и личных данных.
+                    messageManager.sendMessage(AuthError.ProviderError)
+                }
+            } finally {
+                _authState.update { AuthState.Idle }
+            }
+        }
     }
 
     override fun onGoogleSignInStarted(): Boolean = _authState.compareAndSet(AuthState.Idle, AuthState.Loading)
