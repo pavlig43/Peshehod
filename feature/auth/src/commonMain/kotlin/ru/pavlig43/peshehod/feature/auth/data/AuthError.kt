@@ -6,6 +6,7 @@ import io.supabase.auth.exception.AuthErrorCode
 import io.supabase.auth.exception.AuthRestException
 import io.supabase.exceptions.HttpRequestException
 import io.supabase.exceptions.RestException
+import kotlinx.io.IOException
 import ru.pavlig43.peshehod.data.network.AppMessage
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -43,6 +44,13 @@ internal fun Throwable.toAuthError(): AuthError = when (this) {
 
     else -> AuthError.Unknown
 }
+
+internal fun Throwable.toVkAuthError(): AuthError =
+    if (this is IOException || toAuthError() == AuthError.Network) {
+        AuthError.Network
+    } else {
+        AuthError.ProviderError
+    }
 
 private fun RestException.authErrorByStatus(): AuthError = when (statusCode) {
     HttpStatusCode.TooManyRequests.value -> AuthError.TooManyRequests

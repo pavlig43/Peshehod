@@ -91,6 +91,7 @@ androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }
 
 supabase-auth = { module = "io.supabase:auth-kt", version.ref = "supabase" }
 supabase-compose-auth = { module = "io.supabase:compose-auth", version.ref = "supabase" }
+supabase-functions = { module = "io.supabase:functions-kt", version.ref = "supabase" }
 supabase-postgrest = { module = "io.supabase:postgrest-kt", version.ref = "supabase" }
 supabase-storage = { module = "io.supabase:storage-kt", version.ref = "supabase" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }

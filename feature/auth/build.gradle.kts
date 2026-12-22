@@ -13,5 +13,6 @@ commonMainDependencies {
     implementation(projects.theme)
     implementation(projects.utils)
     implementation(libs.supabase.auth)
+    implementation(libs.supabase.functions)
     api(libs.supabase.compose.auth)
 }

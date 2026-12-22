@@ -5,6 +5,7 @@ import io.supabase.auth.FlowType
 import io.supabase.compose.auth.ComposeAuth
 import io.supabase.compose.auth.googleNativeLogin
 import io.supabase.createSupabaseClient
+import io.supabase.functions.Functions
 import io.supabase.postgrest.Postgrest
 
 /** Создаёт клиент Supabase с общей для Android и iOS настройкой входа. */
@@ -18,6 +19,7 @@ fun createClient(config: NetworkConfig) = createSupabaseClient(
         scheme = config.scheme
         host = "auth"
     }
+    install(Functions)
     install(ComposeAuth) {
         googleNativeLogin(serverClientId = config.googleWebClientId)
     }

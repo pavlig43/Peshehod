@@ -13,6 +13,7 @@ import ru.pavlig43.peshehod.feature.auth.data.AuthError
 import ru.pavlig43.peshehod.feature.auth.data.AuthMessage
 import ru.pavlig43.peshehod.feature.auth.data.AuthRepository
 import ru.pavlig43.peshehod.feature.auth.data.toAuthError
+import ru.pavlig43.peshehod.feature.auth.data.toVkAuthError
 import ru.pavlig43.utils.componentCoroutineScope
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
@@ -87,7 +88,7 @@ class AuthComponentImpl(
             try {
                 authRepository.authWithVk().onFailure { error ->
                     // TODO: Передать ошибку в лог и Crashlytics без токенов и личных данных.
-                    messageManager.sendMessage(AuthError.ProviderError)
+                    messageManager.sendMessage(error.toVkAuthError())
                 }
             } finally {
                 _authState.update { AuthState.Idle }
