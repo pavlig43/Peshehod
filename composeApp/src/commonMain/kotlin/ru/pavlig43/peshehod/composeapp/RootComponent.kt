@@ -43,8 +43,8 @@ interface RootComponent {
 @AssistedInject
 class DefaultRootComponent(
     @Assisted componentContext: ComponentContext,
-    private val authFactory: AuthComponentImpl.Factory,
     private val mainFactory: MainComponentImpl.Factory,
+    private val authFactory: AuthComponentImpl.Factory,
     private val sessionRepository: SessionRepository,
     private val messageManager: MessageManager,
 ) : RootComponent,

@@ -44,6 +44,19 @@
 - Для компонентов Decompose используйте `@AssistedInject` и фабрики, которые генерирует Metro. Помечайте `@Assisted` только `ComponentContext`, параметры экрана и колбэки. Репозитории и фабрики дочерних компонентов передавайте через DI.
 - В `AppGraph.createRootComponent()` вызывайте `rootFactory.create(componentContext)`. Дочерние компоненты создавайте в родителе через их фабрики с контекстом от Decompose. Не добавляйте в `AppGraph` фабрики дочерних компонентов.
 
+### Проверка архитектуры через Detekt
+
+Модуль `:architecture-rules` проверяет `commonMain` в `:composeApp` и всех модулях `:feature`, включая вложенные. Тесты, сгенерированный код и Preview пропускаются. Компонент определяется по `com.arkivanov.decompose.ComponentContext` в списке супертипов.
+
+- `ComponentAssistedInject` требует `@AssistedInject` у класса компонента.
+- `ComponentContextAssisted` требует `@Assisted` у параметра `ComponentContext` в конструкторе.
+- `ForbiddenAssistedDependency` запрещает `@Assisted` у репозиториев и фабрик компонентов.
+- `ForbiddenManualFactory` запрещает объявлять фабрику компонента внутри него. Правило пропускает `@DependencyGraph.Factory` и фабрики других классов.
+- `ForbiddenComponentConstructor` запрещает прямые вызовы конструктора компонента. Если Kotlin не смог однозначно определить цель вызова, правило его пропускает.
+- `AppGraphComponents` запрещает возвращать дочерние компоненты и их фабрики из свойств и методов `AppGraph`. Фабрика `DefaultRootComponent.Factory` разрешена.
+
+`detektArchitecture` проверяет только архитектуру. `detektAll` включает эти ошибки в `build/reports/detekt/detektAll.txt` и завершает работу с ошибкой после записи отчёта. `check` запускает `detektArchitecture` и `checkLocalization` независимо друг от друга. `detektAutoFix` нарушения архитектуры не исправляет.
+
 ## Android CLI
 
 - Для задач по Android используйте Android CLI (`android`). Документацию ищите через `android docs search`, нужную статью читайте через `android docs fetch`. Доступные команды и параметры смотрите в `android --help` и справке подкоманд.

@@ -1,6 +1,7 @@
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.FailOnSeverity
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.w3c.dom.Element
 import ru.pavlig43.peshehod.buildlogic.DetektFailures
 import ru.pavlig43.peshehod.buildlogic.reportDetektFailures
@@ -25,8 +26,24 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.jvm) apply false
 }
 
+val architecturePlugins by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+val architectureLibraries by configurations.creating {
+    isCanBeConsumed = false
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(KotlinPlatformType.attribute, KotlinPlatformType.jvm)
+    }
+}
+
 dependencies {
     detektPlugins(projects.localizationRules)
+    architecturePlugins(projects.architectureRules)
+    architectureLibraries(libs.decompose)
+    architectureLibraries(libs.metro.runtime)
 }
 
 val detektLocalization = tasks.register<Detekt>("detektLocalization") {
@@ -64,6 +81,9 @@ abstract class DetektAllTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val checkstyleReports: ConfigurableFileCollection
 
+    @get:Internal
+    abstract val architectureReport: RegularFileProperty
+
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
@@ -77,6 +97,7 @@ abstract class DetektAllTask : DefaultTask() {
         val availableReports = checkstyleReports.files.filter { file -> file.isFile }
         val failure = failures.get().combined()
         check(availableReports.isNotEmpty() || failure != null) { "No Detekt reports were produced. Check task and source selection." }
+        var architectureFailed = false
         val findings = availableReports
             .flatMap { report ->
                 val files = xmlFactory.newDocumentBuilder().parse(report).getElementsByTagName("file")
@@ -86,6 +107,9 @@ abstract class DetektAllTask : DefaultTask() {
                         val errors = file.getElementsByTagName("error")
                         for (errorIndex in 0 until errors.length) {
                             val error = errors.item(errorIndex) as Element
+                            if (report == architectureReport.get().asFile && error.getAttribute("severity") == "error") {
+                                architectureFailed = true
+                            }
                             add(
                                 "${file.getAttribute("name")}:${error.getAttribute("line")}:" +
                                     "${error.getAttribute("column")}: ${error.getAttribute("message")} " +
@@ -109,6 +133,7 @@ abstract class DetektAllTask : DefaultTask() {
         logger.lifecycle("Detekt findings: ${findings.size}")
         findings.forEach { logger.warn("${root.resolve(it.substringBefore(':'))}:${it.substringAfter(':')}") }
         if (failure != null) throw failure
+        check(!architectureFailed) { "Нарушены правила архитектуры. См. $report" }
     }
 }
 
@@ -116,10 +141,46 @@ val prepareDetektAllReports = tasks.register<Delete>("prepareDetektAllReports")
 val detektFailures = gradle.sharedServices.registerIfAbsent("detektFailures", DetektFailures::class.java) {}
 val runningDetektAll = gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "detektAll" }
 
+val architectureXml = layout.buildDirectory.file("reports/detekt/detektArchitecture.xml")
+val architectureSources = files()
+val detektArchitecture = tasks.register<Detekt>("detektArchitecture") {
+    group = "verification"
+    description = "Проверяет создание компонентов Decompose и фабрик Metro."
+    setSource(architectureSources)
+    include("**/*.kt")
+    exclude("**/build/**", "**/generated/**", "**/ksp/**", "**/test/**", "**/*Test/**", "**/preview/**")
+    pluginClasspath.setFrom(architecturePlugins)
+    libraries.setFrom(architectureLibraries)
+    jvmTarget.set(libs.versions.java)
+    basePath.set(rootDir.absolutePath)
+    config.setFrom("architecture-rules/detekt.yml")
+    disableDefaultRuleSets.set(true)
+    autoCorrect.set(false)
+    ignoreFailures.set(false)
+    failOnSeverity.set(FailOnSeverity.Error)
+    reports {
+        checkstyle.required.set(true)
+        checkstyle.outputLocation.set(architectureXml)
+    }
+    mustRunAfter(prepareDetektAllReports)
+    if (runningDetektAll) {
+        // Сначала запишем общий отчёт, затем detektAll завершится с ошибкой.
+        failOnSeverity.set(FailOnSeverity.Never)
+        config.from("gradle/detekt-no-console.yml")
+        doNotTrackState("Сбои анализа собираются в памяти для общего отчёта.")
+        reportDetektFailures(detektFailures)
+    }
+}
+
+tasks.named("check") { dependsOn(detektArchitecture) }
+prepareDetektAllReports.configure { delete(architectureXml) }
+
 val detektAll = tasks.register<DetektAllTask>("detektAll") {
     group = "verification"
     description = "Runs Detekt checks, including Android release when its API URL and key are set."
-    dependsOn(prepareDetektAllReports)
+    dependsOn(prepareDetektAllReports, detektArchitecture)
+    architectureReport.set(architectureXml)
+    checkstyleReports.from(architectureReport)
     failures.set(detektFailures)
     usesService(detektFailures)
     sourceRoot.set(layout.projectDirectory)
@@ -138,6 +199,9 @@ subprojects {
     apply(plugin = qualityPluginId)
 
     val sources = layout.projectDirectory.dir("src")
+    if (path == ":composeApp" || path == ":feature" || path.startsWith(":feature:")) {
+        architectureSources.from(sources.dir("commonMain"))
+    }
     listOf("org.jetbrains.compose", "com.android.application").forEach { pluginId ->
         pluginManager.withPlugin(pluginId) {
             detektLocalization.configure { source(sources) }

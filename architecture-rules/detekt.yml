@@ -1,0 +1,20 @@
+architecture:
+  active: true
+  ComponentAssistedInject:
+    active: true
+    severity: error
+  ComponentContextAssisted:
+    active: true
+    severity: error
+  ForbiddenComponentConstructor:
+    active: true
+    severity: error
+  ForbiddenAssistedDependency:
+    active: true
+    severity: error
+  ForbiddenManualFactory:
+    active: true
+    severity: error
+  AppGraphComponents:
+    active: true
+    severity: error
