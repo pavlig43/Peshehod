@@ -3,6 +3,8 @@ package ru.pavlig43.peshehod.feature.auth.component
 import androidx.compose.foundation.text.input.TextFieldState
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.getOrCreateSimple
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,9 +63,10 @@ sealed interface AuthState {
 /**
  * @param onGuestScreen открывает гостевой режим. Кнопка «Назад» вернёт пользователя к форме входа.
  */
+@AssistedInject
 class AuthComponentImpl(
-    componentContext: ComponentContext,
-    override val onGuestScreen: () -> Unit,
+    @Assisted componentContext: ComponentContext,
+    @Assisted override val onGuestScreen: () -> Unit,
     private val authRepository: AuthRepository,
     private val messageManager: MessageManager,
 ) : AuthComponent,

@@ -7,7 +7,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.arkivanov.decompose.defaultComponentContext
-import com.vk.id.VKID
 import io.supabase.compose.auth.composeAuth
 import kotlinx.coroutines.launch
 import ru.pavlig43.peshehod.composeapp.ComposeApp

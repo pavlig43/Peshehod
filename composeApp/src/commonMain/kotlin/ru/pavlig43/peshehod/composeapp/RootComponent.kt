@@ -7,6 +7,8 @@ import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.pushNew
 import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.value.Value
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -16,7 +18,6 @@ import ru.pavlig43.peshehod.data.network.SessionRepository
 import ru.pavlig43.peshehod.data.network.SessionState
 import ru.pavlig43.peshehod.feature.auth.component.AuthComponent
 import ru.pavlig43.peshehod.feature.auth.component.AuthComponentImpl
-import ru.pavlig43.peshehod.feature.auth.data.AuthRepository
 import ru.pavlig43.peshehod.feature.main.component.MainComponent
 import ru.pavlig43.peshehod.feature.main.component.MainComponentImpl
 import ru.pavlig43.utils.componentCoroutineScope
@@ -39,9 +40,11 @@ interface RootComponent {
  * Выбирает первый экран по сессии. С главной к форме входа возвращает кнопка выхода.
  * В гостевом режиме главная открыта поверх формы, чтобы «Назад» вернуло к входу.
  */
+@AssistedInject
 class DefaultRootComponent(
-    componentContext: ComponentContext,
-    private val authRepository: AuthRepository,
+    @Assisted componentContext: ComponentContext,
+    private val authFactory: AuthComponentImpl.Factory,
+    private val mainFactory: MainComponentImpl.Factory,
     private val sessionRepository: SessionRepository,
     private val messageManager: MessageManager,
 ) : RootComponent,
@@ -62,18 +65,15 @@ class DefaultRootComponent(
 
     private fun createChildFactory(config: Config, context: ComponentContext): RootComponent.Child = when (config) {
         Config.Auth -> RootComponent.Child.Auth(
-            AuthComponentImpl(
+            authFactory.create(
                 componentContext = context,
                 onGuestScreen = { navigation.pushNew(Config.Main) },
-                authRepository = authRepository,
-                messageManager = messageManager,
             ),
         )
 
         Config.Main -> RootComponent.Child.Main(
-            MainComponentImpl(
+            mainFactory.create(
                 componentContext = context,
-                sessionRepository = sessionRepository,
                 exit = { navigation.replaceAll(Config.Auth) },
             ),
         )

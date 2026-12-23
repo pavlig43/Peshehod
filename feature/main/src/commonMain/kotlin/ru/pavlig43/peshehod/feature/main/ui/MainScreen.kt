@@ -34,7 +34,7 @@ fun MainScreen(component: MainComponent, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues),
         ) { child ->
             when (val instance = child.instance) {
-                MainComponent.Child.Profile -> DraftProfile { component.exitProfile() }
+                is MainComponent.Child.Profile -> DraftProfile { component.exitProfile() }
                 MainComponent.Child.Routes -> Text("routes")
             }
         }

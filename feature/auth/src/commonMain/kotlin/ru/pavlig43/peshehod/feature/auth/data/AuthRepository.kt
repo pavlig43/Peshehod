@@ -23,10 +23,8 @@ interface AuthRepository {
 
 @ContributesBinding(AppScope::class)
 @Inject
-class AuthRepositoryImpl(
-    private val client: SupabaseClient,
-    private val vkAuthRepository: VkAuthRepository,
-) : AuthRepository {
+class AuthRepositoryImpl(private val client: SupabaseClient, private val vkAuthRepository: VkAuthRepository) :
+    AuthRepository {
 
     private suspend fun authRequest(block: suspend () -> Unit): Result<Unit> = try {
         block()

@@ -16,8 +16,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import coil3.ImageLoader
+import coil3.compose.setSingletonImageLoaderFactory
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import io.github.vinceglb.filekit.coil.addPlatformFileSupport
 import io.supabase.compose.auth.ComposeAuth
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.getString
@@ -41,6 +44,12 @@ import ru.pavlig43.peshehod.theme.PeshehodTheme
 /** Показывает текущий экран и общий SnackBar поверх него. */
 @Composable
 fun ComposeApp(component: RootComponent, composeAuth: ComposeAuth, modifier: Modifier = Modifier) {
+    setSingletonImageLoaderFactory { context ->
+        ImageLoader.Builder(context)
+            .components { addPlatformFileSupport() }
+            .build()
+    }
+
     val childStack by component.childStack.subscribeAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val environment by rememberUpdatedState(rememberResourceEnvironment())

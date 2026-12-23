@@ -1,5 +1,11 @@
 import java.net.URI
 
+include(":feature:profile:main")
+
+
+include(":feature:profile")
+
+
 rootProject.name = "Peshehod"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
@@ -36,3 +42,4 @@ include(":utils")
 include(":localization-rules")
 include(":data:network")
 include(":feature:main")
+include(":feature:avatar")

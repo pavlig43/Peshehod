@@ -2,21 +2,27 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "1bdf663d19dcfeeb824146bc983dfc03",
+    "identityHash": "a987e2eca2e2710599cb1a2959a6a31b",
     "entities": [
       {
-        "tableName": "database_metadata",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`key` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`key`))",
+        "tableName": "avatar",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`userId` TEXT NOT NULL, `photoId` TEXT NOT NULL, `syncStatus` TEXT NOT NULL, PRIMARY KEY(`userId`))",
         "fields": [
           {
-            "fieldPath": "key",
-            "columnName": "key",
+            "fieldPath": "userId",
+            "columnName": "userId",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "value",
-            "columnName": "value",
+            "fieldPath": "photoId",
+            "columnName": "photoId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "syncStatus",
+            "columnName": "syncStatus",
             "affinity": "TEXT",
             "notNull": true
           }
@@ -24,14 +30,14 @@
         "primaryKey": {
           "autoGenerate": false,
           "columnNames": [
-            "key"
+            "userId"
           ]
         }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1bdf663d19dcfeeb824146bc983dfc03')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a987e2eca2e2710599cb1a2959a6a31b')"
     ]
   }
 }

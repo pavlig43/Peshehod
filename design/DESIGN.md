@@ -45,7 +45,7 @@
 | Кнопка назад | `PeshehodBackButton` | «Кнопка назад» поверх фото |
 | Действие маршрута | `RouteAction` | Места, комментарии, погода; длинная подпись |
 | Схема маршрута | `RouteScheme` | «Схема маршрута»; содержимое через `BoxScope` slot, пример пути только в Preview |
-| Значки | `CatalogIcon` и 14 локальных XML | Набор «Значки» |
+| Значки | Локальные XML в `:theme`. [Значки профиля](#значки-профиля) | Набор «Значки» |
 
 Общие Preview: `core/designsystem/ComponentsPreview.kt`. Preview маршрутов: `feature/routes/components/RouteComponentsPreview.kt`. Сохранён `RoutesCatalogPreview` с профилем `Devices.PHONE`. «О маршруте» целиком в Compose не переносился. Схема — контейнер с подписью и содержимым от вызывающего кода; собственного трека и данных о маршруте в ней нет.
 
@@ -108,6 +108,7 @@
 | «Места» | Одноимённая страница, 822 × 1782 px, масштаб 2× | Макет в Penpot | Не подключён |
 | «Вход» | Два состояния по 822 × 1782 px, масштаб 2× | `LoginScreen` в `:feature:auth` | После заставки, если нет сессии |
 | Гость и главная | Отдельных макетов нет | `MainScreen` в `:feature:main` с двумя вкладками | Для гостя, при успешном входе и при сбое обновления сессии |
+| Профиль | [Страница «Профиль»](https://design.penpot.app/?screen=workspace&team-id=71b39894-c9c5-81cd-8008-bb9606e58c2e&file-id=19c47d73-0a5d-8067-8008-bce3fe0ff2bc&page-id=56476769-70d9-803b-8009-22f40e84348f), 822 × 1782 px, масштаб 2× | `ProfileMainScreen` и превью в `:feature:profile:main` | Во вкладке пока `DraftProfile` |
 | Техническая карта | Отдельный пользовательский макет не задан | Есть `DebugMapScreen`: карта и статус связи с API | В текущей сборке не подключена |
 
 Код экранов: `shared/src/commonMain/kotlin/ru/pavlig43/peshehod/feature/routes/`. Навигация: `feature/navigation/RootNavigation.kt`. Ссылки на страницы Penpot находятся в разделе «Где найти текущую пробу» ниже. При дальнейших правках обновляем эту таблицу и подробное описание нужного экрана.
@@ -243,6 +244,21 @@
 
 Без сети приложение удаляет сессию на устройстве и открывает форму входа без предупреждения.
 
+### Профиль
+
+[Макет](https://design.penpot.app/?screen=workspace&team-id=71b39894-c9c5-81cd-8008-bb9606e58c2e&file-id=19c47d73-0a5d-8067-8008-bce3fe0ff2bc&page-id=56476769-70d9-803b-8009-22f40e84348f) и [предпросмотр](https://design.penpot.app/?screen=viewer&file-id=19c47d73-0a5d-8067-8008-bce3fe0ff2bc&section=interactions&page-id=56476769-70d9-803b-8009-22f40e84348f&index=0). Страница, кадр и точка старта — «Профиль». Размер 411 × 891 dp, масштаб 2×, кадр 822 × 1782 px. Показана тёмная тема после входа.
+
+1. Под заголовком «Профиль» по центру стоят круглое фото и имя. В Compose справа от имени — карандаш «Изменить имя» в цвете `primary`. Имя «Александр» и снимок гор из каталога показаны только в макете и превью. Ссылка «Изменить профиль» осталась только в Penpot.
+2. В группе «Мои маршруты» три строки. «Избранное» открывает сохранённые в избранном маршруты, «История прохождений» — пройденные, «Скачанные маршруты» — доступные без сети. Значки слева — «Избранное», «История» и «Загрузки».
+3. В группе «Настройки» строка «Тема» со значком полузакрашенного круга показывает текущий выбор «Системная». По нажатию можно будет выбрать системную, светлую или тёмную тему.
+4. «Выйти из аккаунта» завершает сеанс. Внизу закреплено меню с пунктами «Маршруты» и «Профиль». У выбранного «Профиля» золотые значок, подпись и индикатор. Содержимое над меню помещается в кадр целиком. На меньшей высоте оно должно прокручиваться.
+
+[Аватар в Compose](../feature/avatar/src/commonMain/kotlin/ru/pavlig43/peshehod/feature/avatar/ui/AvatarLayout.kt) получает диаметр через `size`. В макете профиля это 104 dp (208 px). Как в [списке контактов Apple на iPhone](https://cdsassets.apple.com/live/7WUAS350/images/apple-account/ios-27-iphone-17-pro-settings-sign-in-security-recovery-contacts-choose-someone-else.png), фото вписано в круг без рамки. В «Пешеходе» фото заполняет круг с обрезкой по центру. Если фото нет или оно ещё не загрузилось, виден только круг цвета `surfaceContainer`. Диктор читает «Фото профиля» / Profile photo. В `AvatarLayoutPreview` показан снимок гор в светлой и тёмной темах.
+
+[Экран в Compose](../feature/profile/main/src/commonMain/kotlin/ru/pavlig43/peshehod/feature/profile/main/ui/ProfileMainScreen.kt) принимает имя и обязательный `AvatarComponent`, который передаёт в `AvatarLayout`. У пользователя может не быть фото. Экран задаёт только диаметр аватара. Оба превью используют тот же `AvatarLayout`. Для пунктов меню используется [общая строка списка](../theme/src/commonMain/kotlin/ru/pavlig43/peshehod/components/PeshehodListItem.kt) из `:theme`. Три строки маршрутов передают выбор в `onNavigation`. Данные аккаунта, смена имени и темы, выход и вложенные экраны пока не подключены. Содержимое прокручивается целиком. Нижнее меню рисует родительский `MainScreen`. В `ProfileMainScreenPreview` показана сама вкладка без меню в светлой и тёмной темах, размер 411 × 891 dp.
+
+В [примере списка Apple](https://developer.apple.com/tutorials/images/com.apple.HIG/disclosure-indicator-in-list@2x.png) строки объединены общей подложкой, справа стоят значение и стрелка. В «Пешеходе» у строк слева есть значки, разделители начинаются под текстом. Используем «Строку списка», «Дальше» и оба варианта «Пункта нижнего меню» из «Библиотеки», цвета «Фон», «Поверхность», «Текст», «Акцент» и стили Inter «Заголовок», «Карточка», «Ввод», «Кнопки», «Меню».
+
 ## Порядок работы агента в Penpot
 
 1. Прочитать этот документ и запрос пользователя. Уточнить текущий файл через чтение Penpot: перед правкой проверить его имя, страницу и размеры нужного экрана. Пользовательские изменения учитывать как часть текущего макета.
@@ -375,6 +391,21 @@
 
 Источники: [Material Symbols](https://developers.google.com/fonts/docs/material_symbols), [иконки Compose](https://developer.android.com/develop/ui/compose/graphics/images/material), [ресурсы Compose Multiplatform](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-resources-setup.html).
 
+### Значки профиля
+
+Для профиля в «Значки» добавлены Material Symbols Rounded 24 dp, вес 400, без заливки — [«Избранное»](https://raw.githubusercontent.com/google/material-design-icons/master/symbols/web/favorite/materialsymbolsrounded/favorite_24px.svg), [«История»](https://raw.githubusercontent.com/google/material-design-icons/master/symbols/web/history/materialsymbolsrounded/history_24px.svg), [«Тема»](https://raw.githubusercontent.com/google/material-design-icons/master/symbols/web/contrast/materialsymbolsrounded/contrast_24px.svg). Для остальных элементов используем готовые ресурсы. Имя после `Res.drawable.` совпадает с именем XML без расширения.
+
+| Элемент экрана | Значок в Penpot | Ресурс в `:theme` |
+| --- | --- | --- |
+| Изменить имя | Только в Compose, [карандаш Material Symbols Rounded](https://raw.githubusercontent.com/google/material-design-icons/master/symbols/web/edit/materialsymbolsrounded/edit_24px.svg) | [`ms_edit`](../theme/src/commonMain/composeResources/drawable/ms_edit.xml) |
+| Избранное | Избранное | [`ms_favorite`](../theme/src/commonMain/composeResources/drawable/ms_favorite.xml) |
+| История прохождений | История | [`ms_history`](../theme/src/commonMain/composeResources/drawable/ms_history.xml) |
+| Скачанные маршруты | Загрузки | [`ms_download`](../theme/src/commonMain/composeResources/drawable/ms_download.xml) |
+| Тема | Тема | [`ms_contrast`](../theme/src/commonMain/composeResources/drawable/ms_contrast.xml) |
+| Стрелка справа во всех четырёх строках | Дальше | [`ms_chevron_right`](../theme/src/commonMain/composeResources/drawable/ms_chevron_right.xml) |
+| Вкладка «Маршруты» | Маршруты | [`ms_route`](../theme/src/commonMain/composeResources/drawable/ms_route.xml) |
+| Вкладка «Профиль» | Профиль | [`ms_person`](../theme/src/commonMain/composeResources/drawable/ms_person.xml) |
+
 ## Отступы, размеры и скругления
 
 Встроенная тема Material содержит цвета, текст и формы. Скругления задаём через `MaterialTheme.shapes`. Общие отступы и размеры храним в `PeshehodSpacing` и `PeshehodDimensions` в `core/designsystem/PeshehodStyles.kt`; `PeshehodTheme` передаёт их через `CompositionLocal`. Экраны и компоненты читают значения через наши расширения `MaterialTheme.spacing` и `MaterialTheme.dimensions`. Числа ниже задаём один раз в общей системе; внутри экранов их не дублируем.
@@ -416,6 +447,8 @@
 Источник: [Android — доступный размер окна](https://developer.android.com/develop/adaptive-apps/guides/support-different-display-sizes).
 
 ## Общие компоненты и поведение
+
+- [«Строка списка»](https://design.penpot.app/?screen=workspace&team-id=71b39894-c9c5-81cd-8008-bb9606e58c2e&file-id=19c47d73-0a5d-8067-8008-bb97039e8895&page-id=56476769-70d9-803b-8009-22f3a34a9171) из «Библиотеки» — горизонтальный Flex Layout 742 × 120 px при масштабе 2×. Слева заменяемый значок 48 × 48 px, далее название, необязательное значение и «Дальше». Текст стилем «Ввод» занимает 32/48 px. Отступы слева 32 px, справа 24 px, сверху и снизу по 36 px. При переносе названия высота растёт. Скругление 40 px и разделители задаёт группа строк.
 
 - Сначала ищем готовый компонент на одноимённой странице «Библиотеки» или в ресурсах файла. Экран собираем из связанных экземпляров. Если элемента нет, добавляем его в «Библиотеку» по текущей задаче.
 - Общие элементы Penpot: **кнопка**, **поле поиска**, **элемент выбора**, **метка**, **показатель**, **карточка с фото**, **пункт нижнего меню**. Создаём только формы и состояния, которые уже есть в макете; остальные добавляем при появлении задачи.

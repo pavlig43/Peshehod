@@ -6,10 +6,14 @@ import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import ru.pavlig43.peshehod.data.network.SessionRepository
+import ru.pavlig43.peshehod.feature.profile.main.component.ProfileMainComponent
+import ru.pavlig43.peshehod.feature.profile.main.component.ProfileMainComponentImpl
 import ru.pavlig43.utils.componentCoroutineScope
 
 interface MainComponent {
@@ -21,14 +25,16 @@ interface MainComponent {
 
     sealed interface Child {
         data object Routes : Child
-        data object Profile : Child
+        data class Profile(val component: ProfileMainComponent) : Child
     }
 }
 
+@AssistedInject
 class MainComponentImpl(
-    componentContext: ComponentContext,
+    @Assisted componentContext: ComponentContext,
     private val sessionRepository: SessionRepository,
-    private val exit: () -> Unit,
+    @Assisted exit: () -> Unit,
+    private val profileFactory: ProfileMainComponentImpl.Factory,
 ) : ComponentContext by componentContext,
     MainComponent {
 
@@ -58,7 +64,7 @@ class MainComponentImpl(
     }
 
     private fun childFactory(config: Config, context: ComponentContext): MainComponent.Child = when (config) {
-        Config.Profile -> MainComponent.Child.Profile
+        Config.Profile -> MainComponent.Child.Profile(profileFactory.create(context))
         Config.Routes -> MainComponent.Child.Routes
     }
 }

@@ -24,6 +24,8 @@ commonMainDependencies {
     implementation(projects.feature.main)
     implementation(projects.data.database)
     implementation(projects.data.network)
+    implementation(libs.coil.compose)
+    implementation(libs.filekit.coil)
     implementation(libs.supabase.auth)
     api(libs.supabase.compose.auth)
     implementation(projects.utils)

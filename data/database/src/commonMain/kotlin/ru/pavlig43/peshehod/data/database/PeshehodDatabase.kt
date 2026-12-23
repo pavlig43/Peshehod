@@ -2,19 +2,24 @@ package ru.pavlig43.peshehod.data.database
 
 import androidx.room.ConstructedBy
 import androidx.room.Database
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import ru.pavlig43.peshehod.data.database.avatar.AvatarDao
+import ru.pavlig43.peshehod.data.database.avatar.AvatarDto
 
 
-@Entity(tableName = "database_metadata")
-internal data class DatabaseMetadata(@PrimaryKey val key: String, val value: String)
+@Database(
+    entities = [
+        AvatarDto::class,
 
-@Database(entities = [DatabaseMetadata::class], version = 1)
+    ],
+    version = 1,
+)
 @ConstructedBy(PeshehodDatabaseConstructor::class)
-abstract class PeshehodDatabase : RoomDatabase()
+abstract class PeshehodDatabase : RoomDatabase() {
+    abstract fun avatarDao(): AvatarDao
+}
 
 @Suppress("KotlinNoActualForExpect")
 expect object PeshehodDatabaseConstructor : RoomDatabaseConstructor<PeshehodDatabase> {
