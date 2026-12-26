@@ -1,8 +1,5 @@
 import java.net.URI
 
-
-
-
 rootProject.name = "Peshehod"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
@@ -32,6 +29,7 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":data:database")
+include(":data:datastore")
 include(":composeApp")
 include(":theme")
 include(":feature:auth")

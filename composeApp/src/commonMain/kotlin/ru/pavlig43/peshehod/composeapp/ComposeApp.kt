@@ -1,5 +1,6 @@
 package ru.pavlig43.peshehod.composeapp
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +11,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -31,6 +33,7 @@ import peshehod.theme.generated.resources.auth_error_invalid_or_expired_link
 import peshehod.theme.generated.resources.common_error_network
 import peshehod.theme.generated.resources.common_error_server
 import peshehod.theme.generated.resources.common_error_unknown
+import ru.pavlig43.data.datastore.Theme
 import ru.pavlig43.peshehod.components.NocombroLabel
 import ru.pavlig43.peshehod.components.SnackBarPeshehod
 import ru.pavlig43.peshehod.data.network.SessionError
@@ -51,6 +54,7 @@ fun ComposeApp(component: RootComponent, composeAuth: ComposeAuth, modifier: Mod
     }
 
     val childStack by component.childStack.subscribeAsState()
+    val theme by component.theme.collectAsState(initial = Theme.System)
     val snackbarHostState = remember { SnackbarHostState() }
     val environment by rememberUpdatedState(rememberResourceEnvironment())
 
@@ -68,7 +72,13 @@ fun ComposeApp(component: RootComponent, composeAuth: ComposeAuth, modifier: Mod
         }
     }
 
-    PeshehodTheme {
+    PeshehodTheme(
+        darkTheme = when (theme) {
+            Theme.Light -> false
+            Theme.Dark -> true
+            Theme.System -> isSystemInDarkTheme()
+        },
+    ) {
         Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
             Surface(
                 modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding),

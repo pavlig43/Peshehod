@@ -57,8 +57,11 @@ class SessionRepositoryImpl(private val client: SupabaseClient) : SessionReposit
     override fun authFlow(): Flow<SessionState> = client.auth.sessionStatus.mapNotNull { status ->
         val session = when (status) {
             is SessionStatus.Authenticated -> status.session
+
             is SessionStatus.NotAuthenticated -> null
-            SessionStatus.Initializing, is SessionStatus.RefreshFailure -> client.auth.sessionManager.loadSessionOrNull()
+
+            SessionStatus.Initializing, is SessionStatus.RefreshFailure ->
+                client.auth.sessionManager.loadSessionOrNull()
         }
         // Пока читали хранилище, Supabase мог уже сменить сессию.
         if (client.auth.sessionStatus.value != status) return@mapNotNull null

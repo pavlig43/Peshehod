@@ -29,6 +29,7 @@ commonMainDependencies {
     implementation(libs.supabase.auth)
     api(libs.supabase.compose.auth)
     implementation(projects.utils)
+    implementation(projects.data.datastore)
 }
 
 buildkonfig {

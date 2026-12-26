@@ -12,6 +12,8 @@ import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import ru.pavlig43.data.datastore.SettingsRepository
+import ru.pavlig43.data.datastore.Theme
 import ru.pavlig43.peshehod.data.network.AppMessage
 import ru.pavlig43.peshehod.data.network.MessageManager
 import ru.pavlig43.peshehod.data.network.SessionRepository
@@ -24,6 +26,7 @@ import ru.pavlig43.utils.componentCoroutineScope
 
 interface RootComponent {
     val childStack: Value<ChildStack<*, Child>>
+    val theme: Flow<Theme>
 
     /** Сообщения для общего SnackBar. */
     val messageFlow: Flow<AppMessage>
@@ -47,10 +50,12 @@ class DefaultRootComponent(
     private val authFactory: AuthComponentImpl.Factory,
     private val sessionRepository: SessionRepository,
     private val messageManager: MessageManager,
+    settingsRepository: SettingsRepository,
 ) : RootComponent,
     ComponentContext by componentContext {
 
     private val coroutineScope = componentCoroutineScope()
+    override val theme = settingsRepository.getTheme()
     override val messageFlow = messageManager.messageFlow
 
     private val navigation = StackNavigation<Config>()

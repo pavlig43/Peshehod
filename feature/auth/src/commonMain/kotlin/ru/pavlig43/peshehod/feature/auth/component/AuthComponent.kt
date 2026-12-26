@@ -90,7 +90,6 @@ class AuthComponentImpl(
         coroutineScope.launch {
             try {
                 authRepository.authWithVk().onFailure { error ->
-                    // TODO: Передать ошибку в лог и Crashlytics без токенов и личных данных.
                     messageManager.sendMessage(error.toVkAuthError())
                 }
             } finally {

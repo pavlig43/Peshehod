@@ -1,5 +1,8 @@
 package ru.pavlig43.peshehod.composeapp
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import ru.pavlig43.data.datastore.SettingsRepository
 import ru.pavlig43.peshehod.composeapp.RootComponent.Child
 import ru.pavlig43.peshehod.data.network.MessageManager
 import ru.pavlig43.peshehod.data.network.SessionError
@@ -41,6 +45,15 @@ internal interface NavigationGraph {
     fun interface Factory {
         fun create(@Provides session: SessionRepository, @Provides messages: MessageManager): NavigationGraph
     }
+
+    @Provides
+    fun settingsRepository(): SettingsRepository = SettingsRepository(
+        object : DataStore<Preferences> {
+            override val data = flowOf(emptyPreferences())
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+                error("Unexpected settings change")
+        },
+    )
 
     @Provides
     fun avatarRepository(): AvatarRepository = object : AvatarRepository {

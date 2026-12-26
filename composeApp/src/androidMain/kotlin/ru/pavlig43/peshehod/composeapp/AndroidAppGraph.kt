@@ -1,11 +1,14 @@
 package ru.pavlig43.peshehod.composeapp
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraphFactory
+import ru.pavlig43.data.datastore.createDataStore
 import ru.pavlig43.peshehod.composeapp.di.AppGraph
 import ru.pavlig43.peshehod.data.database.PeshehodDatabase
 import ru.pavlig43.peshehod.data.database.getDatabase
@@ -28,6 +31,10 @@ internal interface AndroidAppGraph : AppGraph {
     @SingleIn(AppScope::class)
     @Provides
     fun provideVkAuthRepository(): VkAuthRepository = VkAuth()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDataStore(context: Context): DataStore<Preferences> = createDataStore(context)
 }
 
 fun createAndroidAppGraph(context: Context, config: NetworkConfig): AppGraph =
