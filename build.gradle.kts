@@ -243,3 +243,40 @@ subprojects {
         )
     }
 }
+
+tasks.register<Exec>("prepareAuthTests") {
+    workingDir(rootDir)
+    commandLine("python", "-X", "utf8", "auth-tests/local.py")
+}
+
+if (gradle.startParameter.taskNames.any { it.substringAfterLast(':') in setOf("authTests", "authAllTests") }) {
+    listOf(":data:network", ":composeApp", ":feature:main").forEach { path ->
+        project(path).tasks.withType<Test>().configureEach {
+            if (name == "testAndroidHostTest") {
+                filter.includeTestsMatching("*SessionRepositoryTest")
+                filter.includeTestsMatching("*AuthNavigationTest")
+                filter.includeTestsMatching("*ProfileExitTest")
+                outputs.upToDateWhen { false }
+                // The aggregate task checks the XML and fails after all groups have run.
+                ignoreFailures = true
+            }
+        }
+    }
+}
+
+mapOf("authTests" to "main", "authSocialTests" to "social", "authAllTests" to "all").forEach { (name, suite) ->
+    tasks.register<Exec>(name) {
+        group = "verification"
+        description = "Run the $suite authentication suite on local Supabase and Pixel_9."
+        dependsOn("prepareAuthTests", ":androidApp:assembleLocal", ":androidApp:assembleLocalAndroidTest")
+        if (suite != "social") {
+            dependsOn(
+                ":data:network:testAndroidHostTest",
+                ":composeApp:testAndroidHostTest",
+                ":feature:main:testAndroidHostTest",
+            )
+        }
+        workingDir(rootDir)
+        commandLine("python", "-X", "utf8", "-u", "auth-tests/run.py", suite)
+    }
+}

@@ -49,3 +49,15 @@ buildkonfig {
         }
     }
 }
+
+kotlin {
+    android {
+        withHostTestBuilder {}.configure {}
+    }
+    sourceSets.named("androidHostTest") {
+        dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
+}

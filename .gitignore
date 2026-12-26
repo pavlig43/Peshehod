@@ -19,3 +19,4 @@ aliexpress-parser/products.md
 aliexpress-parser/debug/
 aliexpress-parser/playwright-data/
 aliexpress-parser/products-trial.md
+auth-tests/__pycache__/

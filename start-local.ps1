@@ -1,6 +1,7 @@
 param(
     # Optional wireless debugging address from an already paired phone.
-    [string] $Phone
+    [string] $Phone,
+    [switch] $SkipAdb
 )
 
 $ErrorActionPreference = 'Stop'
@@ -56,6 +57,7 @@ try {
     Write-Host 'Studio  http://127.0.0.1:54323'
     Write-Host 'Mailpit http://127.0.0.1:54324'
 
+    if ($SkipAdb) { return }
     $adb = (Get-Command adb -ErrorAction SilentlyContinue).Source
     if (!$adb) {
         $sdk = $env:ANDROID_HOME

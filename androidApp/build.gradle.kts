@@ -7,7 +7,9 @@ plugins {
 
 
 android {
+    testBuildType = "local"
     defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val vkClientId = providers.gradleProperty("VK_CLIENT_ID").get()
         val vkClientSecret = providers.gradleProperty("VK_CLIENT_SECRET").get()
 
@@ -78,6 +80,10 @@ androidComponents.onVariants { variant ->
 
 
 dependencies {
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.androidx.uiautomator)
     implementation(libs.decompose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
@@ -87,4 +93,8 @@ dependencies {
     implementation(projects.data.network)
     implementation(libs.supabase.auth)
     implementation(libs.vkIdSdk)
+}
+
+tasks.matching { it.name == "generateLocalBuildConfig" }.configureEach {
+    mustRunAfter(":prepareAuthTests")
 }
