@@ -9,7 +9,7 @@ plugins {
 
 commonMainDependencies {
     implementation(projects.theme)
-    implementation(libs.filekit.core)
+    api(libs.filekit.core)
     implementation(libs.filekit.dialogs.compose)
     implementation(libs.coil.compose)
     implementation(projects.utils)

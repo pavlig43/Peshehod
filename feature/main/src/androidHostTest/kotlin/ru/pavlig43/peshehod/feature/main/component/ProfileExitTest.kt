@@ -7,13 +7,11 @@ import com.arkivanov.essenty.lifecycle.resume
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createGraphFactory
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertTrue
+import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -21,6 +19,10 @@ import ru.pavlig43.peshehod.data.network.SessionError
 import ru.pavlig43.peshehod.data.network.SessionRepository
 import ru.pavlig43.peshehod.data.network.SessionState
 import ru.pavlig43.peshehod.feature.avatar.data.AvatarRepository
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 @DependencyGraph
 internal interface ProfileGraph {
@@ -32,7 +34,11 @@ internal interface ProfileGraph {
     }
 
     @Provides
-    fun avatarRepository(): AvatarRepository = error("Avatar editor should not open")
+    fun avatarRepository(): AvatarRepository = object : AvatarRepository {
+        override fun getPhotoFlow(userId: String) = flowOf<PlatformFile?>(null)
+        override suspend fun savePhoto(userId: String, file: PlatformFile) = error("Unexpected avatar change")
+        override suspend fun deletePhoto(userId: String) = error("Unexpected avatar deletion")
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -41,9 +47,12 @@ class ProfileExitTest {
         val calls = mutableListOf<String>()
         val session = object : SessionRepository {
             override val isGuest get() = "logout" in calls
+            override val userId get() = if (isGuest) null else "test-user"
             override fun authFlow() = emptyFlow<SessionState>()
             override fun errorFlow() = emptyFlow<SessionError>()
-            override suspend fun signOut() { calls += "logout" }
+            override suspend fun signOut() {
+                calls += "logout"
+            }
         }
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val lifecycle = LifecycleRegistry()
@@ -53,7 +62,7 @@ class ProfileExitTest {
             val main = graph.mainFactory.create(DefaultComponentContext(lifecycle)) { calls += "exit" }
             main.selectTab(Config.Profile)
             assertIs<MainComponent.Child.Profile>(main.childStack.value.active.instance)
-            main.exitProfile()
+            main.onExit()
             assertTrue(session.isGuest)
             assertEquals(listOf("logout", "exit"), calls)
         } finally {

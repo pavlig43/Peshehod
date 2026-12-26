@@ -12,7 +12,9 @@
     <string name="navigation_profile">Профиль</string>
     <string name="avatar_photo">Фото профиля</string>
     <string name="profile_sample_name">Александр</string>
+    <string name="profile_name">Имя</string>
     <string name="profile_edit_name">Изменить имя</string>
+    <string name="profile_edit_photo">Изменить фото</string>
     <string name="profile_my_routes">Мои маршруты</string>
     <string name="profile_favourites">Избранное</string>
     <string name="profile_history">История прохождений</string>

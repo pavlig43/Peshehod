@@ -21,7 +21,7 @@ interface MainComponent {
 
     fun selectTab(config: Config)
 
-    val exitProfile: () -> Unit
+    val onExit: () -> Unit
 
     sealed interface Child {
         data object Routes : Child
@@ -41,6 +41,15 @@ class MainComponentImpl(
     private val coroutineScope = componentCoroutineScope()
     private var exitJob: Job? = null
 
+    override val onExit: () -> Unit = {
+        if (exitJob?.isActive != true) {
+            exitJob = coroutineScope.launch {
+                if (!sessionRepository.isGuest) sessionRepository.signOut()
+                exit()
+            }
+        }
+    }
+
     private val navigation = StackNavigation<Config>()
     override val childStack: Value<ChildStack<Config, MainComponent.Child>> = childStack(
         source = navigation,
@@ -54,17 +63,15 @@ class MainComponentImpl(
         navigation.bringToFront(config)
     }
 
-    override val exitProfile: () -> Unit = {
-        if (exitJob?.isActive != true) {
-            exitJob = coroutineScope.launch {
-                if (!sessionRepository.isGuest) sessionRepository.signOut()
-                exit()
-            }
-        }
-    }
-
     private fun childFactory(config: Config, context: ComponentContext): MainComponent.Child = when (config) {
-        Config.Profile -> MainComponent.Child.Profile(profileFactory.create(context))
+        Config.Profile -> MainComponent.Child.Profile(
+            profileFactory.create(
+                componentContext = context,
+                userId = sessionRepository.userId,
+                onExit = onExit,
+            ),
+        )
+
         Config.Routes -> MainComponent.Child.Routes
     }
 }

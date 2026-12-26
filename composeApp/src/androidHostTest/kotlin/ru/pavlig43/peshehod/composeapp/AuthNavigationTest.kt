@@ -8,28 +8,30 @@ import com.arkivanov.essenty.lifecycle.resume
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createGraphFactory
+import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import ru.pavlig43.peshehod.composeapp.RootComponent.Child
+import ru.pavlig43.peshehod.data.network.MessageManager
+import ru.pavlig43.peshehod.data.network.SessionError
+import ru.pavlig43.peshehod.data.network.SessionRepository
+import ru.pavlig43.peshehod.data.network.SessionState
+import ru.pavlig43.peshehod.feature.auth.data.AuthRepository
+import ru.pavlig43.peshehod.feature.avatar.data.AvatarRepository
+import ru.pavlig43.peshehod.feature.main.component.Config
+import ru.pavlig43.peshehod.feature.main.component.MainComponent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import ru.pavlig43.peshehod.data.network.SessionError
-import ru.pavlig43.peshehod.data.network.SessionRepository
-import ru.pavlig43.peshehod.data.network.SessionState
-import ru.pavlig43.peshehod.feature.avatar.data.AvatarRepository
-import ru.pavlig43.peshehod.composeapp.RootComponent.Child
-import ru.pavlig43.peshehod.data.network.MessageManager
-import ru.pavlig43.peshehod.feature.auth.data.AuthRepository
-import ru.pavlig43.peshehod.feature.main.component.Config
-import ru.pavlig43.peshehod.feature.main.component.MainComponent
 
 @DependencyGraph
 internal interface NavigationGraph {
@@ -41,7 +43,11 @@ internal interface NavigationGraph {
     }
 
     @Provides
-    fun avatarRepository(): AvatarRepository = error("Avatar editor should not open")
+    fun avatarRepository(): AvatarRepository = object : AvatarRepository {
+        override fun getPhotoFlow(userId: String) = flowOf<PlatformFile?>(null)
+        override suspend fun savePhoto(userId: String, file: PlatformFile) = error("Unexpected avatar change")
+        override suspend fun deletePhoto(userId: String) = error("Unexpected avatar deletion")
+    }
 
     @Provides
     fun authRepository(): AuthRepository = object : AuthRepository {
@@ -55,6 +61,7 @@ class AuthNavigationTest {
     private val state = MutableStateFlow<SessionState>(SessionState.Initializing)
     private val session = object : SessionRepository {
         override val isGuest get() = state.value == SessionState.NotAuthenticated
+        override val userId get() = if (isGuest) null else "test-user"
         override fun authFlow() = state
         override fun errorFlow() = emptyFlow<SessionError>()
         override suspend fun signOut() = state.update { SessionState.NotAuthenticated }
@@ -125,7 +132,7 @@ class AuthNavigationTest {
         state.update { SessionState.Authenticated }
         main.selectTab(Config.Profile)
         assertIs<MainComponent.Child.Profile>(main.childStack.value.active.instance)
-        main.exitProfile()
+        main.onExit()
         assertTrue(session.isGuest)
         assertIs<Child.Auth>(active)
         assertTrue(stack.backStack.isEmpty())

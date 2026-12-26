@@ -17,14 +17,15 @@ import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import io.supabase.auth.auth
-import java.util.regex.Pattern
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
+import java.util.regex.Pattern
 
 class SocialAuthTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    @get:Rule
+    val ui = createAndroidComposeRule<MainActivity>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val device = UiDevice.getInstance(instrumentation)
     private val auth get() = (ui.activity.application as PeshehodApp).appGraph.client.auth
@@ -36,8 +37,10 @@ class SocialAuthTest {
     private fun ready(provider: String) {
         // Buttons remain enabled under LoadingDialog and while the provider owns the window.
         ui.waitUntil(20_000) {
-            ui.onAllNodes(button(provider)).fetchSemanticsNodes(atLeastOneRootRequired = false).size == 1 &&
-                ui.onAllNodes(isDialog()).fetchSemanticsNodes(atLeastOneRootRequired = false).isEmpty() &&
+            ui.onAllNodes(button(provider))
+                .fetchSemanticsNodes(atLeastOneRootRequired = false).size == 1 &&
+                ui.onAllNodes(isDialog()).fetchSemanticsNodes(atLeastOneRootRequired = false)
+                    .isEmpty() &&
                 device.currentPackageName == BuildConfig.APPLICATION_ID
         }
         ui.onNode(button(provider)).assertIsEnabled()
@@ -54,15 +57,20 @@ class SocialAuthTest {
         error(reason)
     }
 
+    @Suppress("ReturnCount", "CyclomaticComplexMethod")
     private fun choose(provider: String, windowOnly: Boolean = false, allowAutoLogin: Boolean = false): UiObject2? {
         ready(provider)
         Configurator.getInstance().waitForIdleTimeout = 300
         ui.onNode(button(provider)).performClick()
         ui.waitForIdle()
         val google = provider == "Google"
-        val account = if (google) Pattern.compile("""\S+@\S+\.\S+""")
-            else Pattern.compile("(?iu)(Продолжить как .+|Continue as .+|Войти как .+|Log in as .+)")
-        val challenge = Pattern.compile("(?iu).*(password|пароль|подтвердите|verify your|enter code|введите код|SMS).*")
+        val account = if (google) {
+            Pattern.compile("""\S+@\S+\.\S+""")
+        } else {
+            Pattern.compile("(?iu)(Продолжить как .+|Continue as .+|Войти как .+|Log in as .+)")
+        }
+        val challenge =
+            Pattern.compile("(?iu).*(password|пароль|подтвердите|verify your|enter code|введите код|SMS).*")
         repeat(24) {
             ui.mainClock.advanceTimeBy(250)
             Thread.sleep(250)
@@ -80,8 +88,11 @@ class SocialAuthTest {
                 return@repeat
             }
             if (device.hasObject(By.text(challenge))) blocked("confirmation")
-            val known = if (google) pkg.contains("google.android.gms") || pkg.contains("credentialmanager")
-                else pkg.contains("chrome") || pkg.startsWith("com.vkontakte.") || pkg.startsWith("com.vk.")
+            val known = if (google) {
+                pkg.contains("google.android.gms") || pkg.contains("credentialmanager")
+            } else {
+                pkg.contains("chrome") || pkg.startsWith("com.vkontakte.") || pkg.startsWith("com.vk.")
+            }
             if (known) {
                 if (!google && windowOnly) {
                     device.findObject(By.text("VK ID"))?.let { return it }
@@ -113,7 +124,8 @@ class SocialAuthTest {
         val profile = hasText("Profile") or hasText("Профиль")
         ui.waitUntil(10_000) { ui.onAllNodes(profile).fetchSemanticsNodes().size == 1 }
         ui.onNode(profile).performClick()
-        val exit = hasClickAction() and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+        val exit =
+            hasClickAction() and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
         ui.waitUntil(10_000) { ui.onAllNodes(exit).fetchSemanticsNodes().size == 1 }
         ui.onNode(exit).performClick()
         ui.waitUntil(10_000) { current == null }
@@ -130,6 +142,7 @@ class SocialAuthTest {
                     logout()
                     check(first == login(provider))
                 }
+
                 2 -> {
                     choose(provider)
                     device.pressBack()
@@ -141,6 +154,7 @@ class SocialAuthTest {
                     device.pressBack()
                     ready(provider)
                 }
+
                 3 -> {
                     checkNotNull(choose(provider)).click()
                     ready(provider)
@@ -149,6 +163,7 @@ class SocialAuthTest {
                     logout()
                     check(id == login(provider))
                 }
+
                 4 -> {
                     choose(provider, windowOnly = true)
                     // adb keeps running when the target and its instrumentation die together.
@@ -162,12 +177,27 @@ class SocialAuthTest {
         }
     }
 
-    @Test fun google1() = scenario("Google", 1)
-    @Test fun google2() = scenario("Google", 2)
-    @Test fun google3() = scenario("Google", 3)
-    @Test fun google4() = scenario("Google", 4)
-    @Test fun vk1() = scenario("VK", 1)
-    @Test fun vk2() = scenario("VK", 2)
-    @Test fun vk3() = scenario("VK", 3)
-    @Test fun vk4() = scenario("VK", 4)
+    @Test
+    fun google1() = scenario("Google", 1)
+
+    @Test
+    fun google2() = scenario("Google", 2)
+
+    @Test
+    fun google3() = scenario("Google", 3)
+
+    @Test
+    fun google4() = scenario("Google", 4)
+
+    @Test
+    fun vk1() = scenario("VK", 1)
+
+    @Test
+    fun vk2() = scenario("VK", 2)
+
+    @Test
+    fun vk3() = scenario("VK", 3)
+
+    @Test
+    fun vk4() = scenario("VK", 4)
 }

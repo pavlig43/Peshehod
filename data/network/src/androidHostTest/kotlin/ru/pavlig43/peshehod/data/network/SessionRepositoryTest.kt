@@ -13,17 +13,17 @@ import io.supabase.auth.user.UserInfo
 import io.supabase.auth.user.UserSession
 import io.supabase.createSupabaseClient
 import io.supabase.logging.LogLevel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 
 class SessionRepositoryTest {
     private val storage = MemorySessionManager()
@@ -44,11 +44,15 @@ class SessionRepositoryTest {
                         refreshCount++
                         when (failure) {
                             -1 -> throw IOException("offline")
+
                             500 -> respond("""{"message":"retry"}""", HttpStatusCode.InternalServerError, headers)
+
                             400 -> respond(
                                 """{"error_code":"refresh_token_not_found","msg":"rejected"}""",
-                                HttpStatusCode.BadRequest, headers,
+                                HttpStatusCode.BadRequest,
+                                headers,
                             )
+
                             else -> respond(
                                 """{"access_token":"renewed","refresh_token":"new","expires_in":3600,
                                    "token_type":"bearer","user":{"id":"A","aud":"authenticated"}}""",
@@ -56,6 +60,7 @@ class SessionRepositoryTest {
                             )
                         }
                     }
+
                     "user" -> {
                         val id = when (request.headers["Authorization"]) {
                             "Bearer renewed", "Bearer A" -> "A"
@@ -64,11 +69,13 @@ class SessionRepositoryTest {
                         }
                         respond("""{"id":"$id","aud":"authenticated"}""", headers = headers)
                     }
+
                     "logout" -> {
                         logoutCount++
                         if (failure == -1) throw IOException("offline")
                         respond("", HttpStatusCode.NoContent)
                     }
+
                     else -> error("Unexpected Auth request")
                 }
             }
@@ -93,7 +100,13 @@ class SessionRepositoryTest {
 
     private suspend fun login(id: String) {
         client.auth.importSession(
-            UserSession(id, "refresh", expiresIn = 3600, tokenType = "bearer", user = UserInfo(id = id, aud = "authenticated")),
+            UserSession(
+                id,
+                "refresh",
+                expiresIn = 3600,
+                tokenType = "bearer",
+                user = UserInfo(id = id, aud = "authenticated"),
+            ),
         )
         assertEquals(id, storage.loadSession().user?.id)
     }
@@ -106,7 +119,11 @@ class SessionRepositoryTest {
                 await(SessionState.NotAuthenticated)
                 login("A")
                 client.close()
-                if (expired) storage.saveSession(storage.loadSession().copy(expiresAt = kotlin.time.Instant.DISTANT_PAST))
+                if (expired) {
+                    storage.saveSession(
+                        storage.loadSession().copy(expiresAt = kotlin.time.Instant.DISTANT_PAST),
+                    )
+                }
                 failure = response
                 start()
                 check()

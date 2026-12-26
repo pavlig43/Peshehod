@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 
 interface SessionRepository {
     val isGuest: Boolean
+    val userId: String?
 
     /** Сообщает о смене состояния сессии для выбора экрана. */
     fun authFlow(): Flow<SessionState>
@@ -48,6 +49,9 @@ enum class SessionError : AppMessage {
 class SessionRepositoryImpl(private val client: SupabaseClient) : SessionRepository {
     override val isGuest: Boolean
         get() = client.auth.sessionStatus.value is SessionStatus.NotAuthenticated
+
+    override val userId: String?
+        get() = client.auth.currentUserOrNull()?.id
 
     override fun authFlow(): Flow<SessionState> = client.auth.sessionStatus.map { status ->
         when (status) {
