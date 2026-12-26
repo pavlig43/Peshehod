@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 
 interface SessionRepository {
@@ -50,13 +51,22 @@ class SessionRepositoryImpl(private val client: SupabaseClient) : SessionReposit
     override val isGuest: Boolean
         get() = client.auth.sessionStatus.value is SessionStatus.NotAuthenticated
 
-    override val userId: String?
-        get() = client.auth.currentUserOrNull()?.id
+    override var userId: String? = client.auth.currentUserOrNull()?.id
+        private set
 
-    override fun authFlow(): Flow<SessionState> = client.auth.sessionStatus.map { status ->
+    override fun authFlow(): Flow<SessionState> = client.auth.sessionStatus.mapNotNull { status ->
+        val session = when (status) {
+            is SessionStatus.Authenticated -> status.session
+            is SessionStatus.NotAuthenticated -> null
+            SessionStatus.Initializing, is SessionStatus.RefreshFailure -> client.auth.sessionManager.loadSessionOrNull()
+        }
+        // Пока читали хранилище, Supabase мог уже сменить сессию.
+        if (client.auth.sessionStatus.value != status) return@mapNotNull null
+
+        userId = session?.user?.id
         when (status) {
+            SessionStatus.Initializing -> if (session != null) SessionState.Authenticated else SessionState.Initializing
             is SessionStatus.Authenticated -> SessionState.Authenticated
-            SessionStatus.Initializing -> SessionState.Initializing
             is SessionStatus.NotAuthenticated -> SessionState.NotAuthenticated
             is SessionStatus.RefreshFailure -> SessionState.RefreshFailure
         }

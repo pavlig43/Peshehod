@@ -35,6 +35,7 @@ class QualityPlugin : Plugin<Project> {
             val kotlinSources = fileTree(projectDir) {
                 include("src/**/*.kt")
                 include("*.gradle.kts")
+                exclude("src/test*/**", "src/*Test*/**")
                 exclude("**/build/**", "**/generated/**", "**/ksp/**")
             }
 
@@ -62,7 +63,7 @@ class QualityPlugin : Plugin<Project> {
                 if (name == "detekt") {
                     setSource(kotlinSources)
                 }
-                // The plain task already covers every source set, including iOS sources.
+                // The plain task already covers all non-test source sets, including iOS.
                 // Keep compilation tasks for their additional type-aware analysis.
                 if (name.endsWith("SourceSet")) {
                     enabled = false

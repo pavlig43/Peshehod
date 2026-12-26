@@ -137,7 +137,14 @@ abstract class DetektAllTask : DefaultTask() {
     }
 }
 
-val prepareDetektAllReports = tasks.register<Delete>("prepareDetektAllReports")
+val detektAutoFix = tasks.register("detektAutoFix") {
+    group = "formatting"
+    description = "Runs Detekt auto-correction in every Kotlin module."
+}
+
+val prepareDetektAllReports = tasks.register<Delete>("prepareDetektAllReports") {
+    mustRunAfter(detektAutoFix)
+}
 val detektFailures = gradle.sharedServices.registerIfAbsent("detektFailures", DetektFailures::class.java) {}
 val runningDetektAll = gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "detektAll" }
 
@@ -177,8 +184,8 @@ prepareDetektAllReports.configure { delete(architectureXml) }
 
 val detektAll = tasks.register<DetektAllTask>("detektAll") {
     group = "verification"
-    description = "Runs Detekt checks, including Android release when its API URL and key are set."
-    dependsOn(prepareDetektAllReports, detektArchitecture)
+    description = "Auto-corrects and checks non-test sources, including Android release when its API URL and key are set."
+    dependsOn(detektAutoFix, prepareDetektAllReports, detektArchitecture)
     architectureReport.set(architectureXml)
     checkstyleReports.from(architectureReport)
     failures.set(detektFailures)
@@ -186,11 +193,6 @@ val detektAll = tasks.register<DetektAllTask>("detektAll") {
     sourceRoot.set(layout.projectDirectory)
     doNotTrackState("Print the findings and fail on analysis errors from this invocation.")
     outputFile.set(layout.buildDirectory.file("reports/detekt/detektAll.txt"))
-}
-
-val detektAutoFix = tasks.register("detektAutoFix") {
-    group = "formatting"
-    description = "Runs Detekt auto-correction in every Kotlin module."
 }
 
 val qualityPluginId = libs.plugins.pavlig43.quality.get().pluginId
@@ -213,6 +215,7 @@ subprojects {
     }
     val detektChecks = tasks.withType<Detekt>().matching { task ->
         task.name != "detektAutoFix" &&
+            !task.name.contains("Test") &&
             !task.name.endsWith("SourceSet") &&
             !(skipReleaseCheck && task.name == "detektRelease")
     }

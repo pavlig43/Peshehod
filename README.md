@@ -234,9 +234,10 @@ Linux/macOS:
 На Linux/macOS замените `.\gradlew.bat` на `./gradlew`. Общий список замечаний —
 `build/reports/detekt/detektAll.txt`; отчёты HTML, Markdown, SARIF и Checkstyle —
 в `androidApp/build/reports/detekt/` и `composeApp/build/reports/detekt/`.
-Проверка охватывает Kotlin-исходники всех платформ, тесты и файлы сборки модулей;
-отдельные задачи компиляций добавляют анализ типов. Повторные проверки тех же
-исходников по наборам `SourceSet` отключены.
+`detektAll` сначала запускает `detektAutoFix`, затем проверяет Kotlin-код всех
+платформ и файлы сборки модулей. Оба шага пропускают тесты. Отдельные задачи
+компиляций добавляют анализ типов. Повторные проверки тех же исходников
+по наборам `SourceSet` отключены.
 
 Для отдельной проверки компонентов Decompose и фабрик Metro выполните
 `.\gradlew.bat detektArchitecture`. Она входит в `check` и `detektAll`.

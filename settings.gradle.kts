@@ -1,9 +1,6 @@
 import java.net.URI
 
-include(":feature:profile:main")
 
-
-include(":feature:profile")
 
 
 rootProject.name = "Peshehod"
@@ -44,3 +41,5 @@ include(":architecture-rules")
 include(":data:network")
 include(":feature:main")
 include(":feature:avatar")
+include(":feature:profile:main")
+include(":feature:profile")
