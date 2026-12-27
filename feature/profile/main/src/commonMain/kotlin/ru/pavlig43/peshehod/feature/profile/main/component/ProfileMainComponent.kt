@@ -1,6 +1,5 @@
 package ru.pavlig43.peshehod.feature.profile.main.component
 
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.datastore.core.IOException
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.slot.ChildSlot
@@ -18,6 +17,7 @@ import dev.zacsweers.metro.AssistedInject
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import ru.pavlig43.data.datastore.SettingsRepository
@@ -26,14 +26,15 @@ import ru.pavlig43.peshehod.feature.avatar.component.AvatarComponent
 import ru.pavlig43.peshehod.feature.avatar.component.AvatarComponentImpl
 import ru.pavlig43.peshehod.feature.avatar.data.AvatarRepository
 import ru.pavlig43.peshehod.feature.profile.main.component.ProfileMainComponent.Child
+import ru.pavlig43.peshehod.feature.profile.main.data.UserInfo
+import ru.pavlig43.peshehod.feature.profile.main.data.UserInfoRepository
 import ru.pavlig43.utils.componentCoroutineScope
 
 interface ProfileMainComponent {
     val childStack: Value<ChildStack<*, Child>>
     val mbsSlot: Value<ChildSlot<*, MbsChild>>
 
-    val nameState: TextFieldState
-
+    val nameState: Flow<String>?
     val avatar: Flow<PlatformFile?>
     val theme: Flow<Theme>
 
@@ -42,6 +43,8 @@ interface ProfileMainComponent {
     val onExit: () -> Unit
 
     fun onEditAvatar()
+
+    fun onSaveName(name: String)
 
     fun onEditTheme()
 
@@ -62,16 +65,20 @@ class ProfileMainComponentImpl(
     @Assisted componentContext: ComponentContext,
     private val avatarFactory: AvatarComponentImpl.Factory,
     avatarRepository: AvatarRepository,
+    private val userInfoRepository: UserInfoRepository,
     private val settingsRepository: SettingsRepository,
     @Assisted private val userId: String?,
     @Assisted override val onExit: () -> Unit,
 ) : ComponentContext by componentContext,
     ProfileMainComponent {
 
-    override val nameState = TextFieldState()
+    private val coroutineScope = componentCoroutineScope()
+
+    override val nameState = userId?.let { id ->
+        userInfoRepository.getUserInfoFlow(id).map { it?.name.orEmpty() }
+    }
     override val avatar = userId?.let(avatarRepository::getPhotoFlow) ?: flowOf(null)
     override val theme = settingsRepository.getTheme()
-    private val coroutineScope = componentCoroutineScope()
 
     private val navigation = StackNavigation<Config>()
 
@@ -106,6 +113,13 @@ class ProfileMainComponentImpl(
 
     override fun onEditAvatar() {
         userId?.let { mbsNavigation.activate(MbsConfig.Avatar(it)) }
+    }
+
+    override fun onSaveName(name: String) {
+        if (userId == null) return
+        coroutineScope.launch {
+            userInfoRepository.saveUserInfo(userId, UserInfo(name))
+        }
     }
 
     override fun onEditTheme() {

@@ -23,6 +23,8 @@ import ru.pavlig43.peshehod.data.network.SessionError
 import ru.pavlig43.peshehod.data.network.SessionRepository
 import ru.pavlig43.peshehod.data.network.SessionState
 import ru.pavlig43.peshehod.feature.avatar.data.AvatarRepository
+import ru.pavlig43.peshehod.feature.profile.main.data.UserInfo
+import ru.pavlig43.peshehod.feature.profile.main.data.UserInfoRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -45,6 +47,12 @@ internal interface ProfileGraph {
                 error("Unexpected settings change")
         },
     )
+
+    @Provides
+    fun userInfoRepository(): UserInfoRepository = object : UserInfoRepository {
+        override fun getUserInfoFlow(userId: String) = flowOf<UserInfo?>(null)
+        override suspend fun saveUserInfo(userId: String, userInfo: UserInfo) = error("Unexpected profile change")
+    }
 
     @Provides
     fun avatarRepository(): AvatarRepository = object : AvatarRepository {

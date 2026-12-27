@@ -14,8 +14,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.placeCursorAtEnd
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +54,7 @@ import peshehod.theme.generated.resources.ms_download
 import peshehod.theme.generated.resources.ms_edit
 import peshehod.theme.generated.resources.ms_favorite
 import peshehod.theme.generated.resources.ms_history
+import peshehod.theme.generated.resources.navigation_guest
 import peshehod.theme.generated.resources.navigation_profile
 import peshehod.theme.generated.resources.profile_downloaded_routes
 import peshehod.theme.generated.resources.profile_edit_name
@@ -81,11 +81,13 @@ import ru.pavlig43.peshehod.theme.PeshehodTheme
 
 @Composable
 fun ProfileMainScreen(component: ProfileMainComponent, modifier: Modifier = Modifier) {
+    val nameState = component.nameState?.collectAsState(initial = "")?.value
     val avatar by component.avatar.collectAsState(initial = null)
     val theme by component.theme.collectAsState(initial = Theme.System)
     val mbsSlot by component.mbsSlot.subscribeAsState()
     ProfileMainScreen(
-        nameState = component.nameState,
+        nameState = nameState,
+        onSaveName = component::onSaveName,
         avatar = avatar,
         theme = theme,
         onEditTheme = component::onEditTheme,
@@ -134,7 +136,8 @@ private fun ThemeBottomSheet(
 @Suppress("LongParameterList")
 @Composable
 private fun ProfileMainScreen(
-    nameState: TextFieldState,
+    nameState: String?,
+    onSaveName: (String) -> Unit,
     avatar: PlatformFile?,
     theme: Theme,
     onEditTheme: () -> Unit,
@@ -161,7 +164,7 @@ private fun ProfileMainScreen(
                 AvatarLayout(
                     size = 180.dp,
                     photo = avatar,
-                    name = nameState.text,
+                    name = nameState.orEmpty(),
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 OutlinedIconButton(
@@ -180,7 +183,11 @@ private fun ProfileMainScreen(
                     )
                 }
             }
-            NameRow(nameState, modifier = Modifier.padding(top = 8.dp))
+            NameRow(
+                nameState = nameState,
+                onSaveName = onSaveName,
+                modifier = Modifier.padding(top = 8.dp),
+            )
             MyRoutesSection(onNavigation)
             SettingsSection(theme, onEditTheme)
             TextButton(
@@ -256,21 +263,39 @@ private val Theme.title: StringResource
     }
 
 @Composable
-private fun NameRow(nameState: TextFieldState, modifier: Modifier = Modifier) {
+private fun NameRow(
+    nameState: String?,
+    onSaveName: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (nameState == null) {
+        Text(
+            text = stringResource(Res.string.navigation_guest),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = modifier,
+        )
+        return
+    }
+
     var isEdit by remember { mutableStateOf(false) }
     val label = stringResource(Res.string.profile_name)
 
     if (isEdit) {
+        val draft = rememberTextFieldState(initialText = nameState)
         val focusRequester = remember { FocusRequester() }
+        val confirm = {
+            onSaveName(draft.text.toString())
+            isEdit = false
+        }
         OutlinedTextField(
-            state = nameState,
+            state = draft,
             modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
             label = { Text(label) },
             lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            onKeyboardAction = { isEdit = false },
+            onKeyboardAction = { confirm() },
             trailingIcon = {
-                IconButton(onClick = { isEdit = false }) {
+                IconButton(onClick = confirm) {
                     Icon(
                         painter = painterResource(Res.drawable.ms_check),
                         contentDescription = stringResource(Res.string.common_confirm),
@@ -281,14 +306,13 @@ private fun NameRow(nameState: TextFieldState, modifier: Modifier = Modifier) {
         )
 
         SideEffect(focusRequester) {
-            nameState.edit { placeCursorAtEnd() }
             focusRequester.requestFocus()
         }
     } else {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             // С каждой стороны оставляем 8 dp до значка, 24 dp под него и 12 dp до края кнопки.
             Text(
-                text = nameState.text.toString().ifBlank { label },
+                text = nameState.ifBlank { label },
                 modifier = Modifier.padding(horizontal = 44.dp),
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
@@ -313,7 +337,8 @@ private fun NameRow(nameState: TextFieldState, modifier: Modifier = Modifier) {
 private fun ProfileMainScreenPreview() {
     PeshehodTheme {
         ProfileMainScreen(
-            nameState = TextFieldState(stringResource(Res.string.profile_sample_name)),
+            nameState = stringResource(Res.string.profile_sample_name),
+            onSaveName = {},
             avatar = null,
             theme = Theme.System,
             onEditTheme = {},
