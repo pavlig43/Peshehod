@@ -1,5 +1,8 @@
 package ru.pavlig43.peshehod.feature.main.component
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.destroy
@@ -15,6 +18,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import ru.pavlig43.data.datastore.SettingsRepository
 import ru.pavlig43.peshehod.data.network.SessionError
 import ru.pavlig43.peshehod.data.network.SessionRepository
 import ru.pavlig43.peshehod.data.network.SessionState
@@ -32,6 +36,15 @@ internal interface ProfileGraph {
     fun interface Factory {
         fun create(@Provides session: SessionRepository): ProfileGraph
     }
+
+    @Provides
+    fun settingsRepository(): SettingsRepository = SettingsRepository(
+        object : DataStore<Preferences> {
+            override val data = flowOf(emptyPreferences())
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+                error("Unexpected settings change")
+        },
+    )
 
     @Provides
     fun avatarRepository(): AvatarRepository = object : AvatarRepository {

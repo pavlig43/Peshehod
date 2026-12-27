@@ -22,6 +22,8 @@
     <string name="profile_settings">Настройки</string>
     <string name="profile_theme">Тема</string>
     <string name="profile_theme_system">Системная</string>
+    <string name="profile_theme_light">Светлая</string>
+    <string name="profile_theme_dark">Тёмная</string>
     <string name="auth_sign_out">Выйти из аккаунта</string>
     <string name="auth_email">Почта</string>
     <string name="auth_sign_in">Войти</string>

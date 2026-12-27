@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -40,7 +41,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import io.github.vinceglb.filekit.PlatformFile
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import peshehod.theme.generated.resources.Res
@@ -63,24 +66,69 @@ import peshehod.theme.generated.resources.profile_name
 import peshehod.theme.generated.resources.profile_sample_name
 import peshehod.theme.generated.resources.profile_settings
 import peshehod.theme.generated.resources.profile_theme
+import peshehod.theme.generated.resources.profile_theme_dark
+import peshehod.theme.generated.resources.profile_theme_light
 import peshehod.theme.generated.resources.profile_theme_system
+import ru.pavlig43.data.datastore.Theme
+import ru.pavlig43.peshehod.components.PeshehodChoiceItem
 import ru.pavlig43.peshehod.components.PeshehodListItem
+import ru.pavlig43.peshehod.components.PeshehodModalBottomSheet
 import ru.pavlig43.peshehod.feature.avatar.ui.AvatarLayout
 import ru.pavlig43.peshehod.feature.profile.main.component.Config
+import ru.pavlig43.peshehod.feature.profile.main.component.MbsChild
 import ru.pavlig43.peshehod.feature.profile.main.component.ProfileMainComponent
 import ru.pavlig43.peshehod.theme.PeshehodTheme
 
 @Composable
 fun ProfileMainScreen(component: ProfileMainComponent, modifier: Modifier = Modifier) {
     val avatar by component.avatar.collectAsState(initial = null)
+    val theme by component.theme.collectAsState(initial = Theme.System)
+    val mbsSlot by component.mbsSlot.subscribeAsState()
     ProfileMainScreen(
         nameState = component.nameState,
         avatar = avatar,
+        theme = theme,
+        onEditTheme = component::onEditTheme,
         onNavigation = component::onNavigation,
         onExit = { component.onExit() },
         onEditAvatar = component::onEditAvatar,
         modifier = modifier,
     )
+
+    mbsSlot.child?.instance?.also { child ->
+        when (child) {
+            is MbsChild.Avatar -> Unit
+            MbsChild.Setting -> ThemeBottomSheet(
+                theme = theme,
+                onSelectTheme = component::onSelectTheme,
+                onDismissRequest = component::onDismissMbs,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThemeBottomSheet(
+    theme: Theme,
+    onSelectTheme: (Theme) -> Unit,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PeshehodModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        title = stringResource(Res.string.profile_theme),
+    ) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+            listOf(Theme.System, Theme.Light, Theme.Dark).forEach { option ->
+                PeshehodChoiceItem(
+                    title = stringResource(option.title),
+                    selected = option == theme,
+                    onClick = { onSelectTheme(option) },
+                )
+            }
+        }
+    }
 }
 
 @Suppress("LongParameterList")
@@ -88,6 +136,8 @@ fun ProfileMainScreen(component: ProfileMainComponent, modifier: Modifier = Modi
 private fun ProfileMainScreen(
     nameState: TextFieldState,
     avatar: PlatformFile?,
+    theme: Theme,
+    onEditTheme: () -> Unit,
     onNavigation: (Config) -> Unit,
     onExit: () -> Unit,
     onEditAvatar: () -> Unit,
@@ -132,7 +182,7 @@ private fun ProfileMainScreen(
             }
             NameRow(nameState, modifier = Modifier.padding(top = 8.dp))
             MyRoutesSection(onNavigation)
-            SettingsSection(onNavigation)
+            SettingsSection(theme, onEditTheme)
             TextButton(
                 onClick = onExit,
                 modifier = Modifier.padding(top = 48.dp, bottom = 16.dp),
@@ -187,16 +237,23 @@ private fun MyRoutesSection(onNavigation: (Config) -> Unit, modifier: Modifier =
 }
 
 @Composable
-private fun SettingsSection(onNavigation: (Config) -> Unit, modifier: Modifier = Modifier) {
+private fun SettingsSection(theme: Theme, onNavigation: () -> Unit, modifier: Modifier = Modifier) {
     ProfileSection(title = stringResource(Res.string.profile_settings), modifier = modifier) {
         PeshehodListItem(
             icon = Res.drawable.ms_contrast,
             title = stringResource(Res.string.profile_theme),
-            value = stringResource(Res.string.profile_theme_system),
-            modifier = Modifier.clickable { onNavigation(Config.Settings) },
+            value = stringResource(theme.title),
+            modifier = Modifier.clickable(onClick = onNavigation),
         )
     }
 }
+
+private val Theme.title: StringResource
+    get() = when (this) {
+        Theme.System -> Res.string.profile_theme_system
+        Theme.Light -> Res.string.profile_theme_light
+        Theme.Dark -> Res.string.profile_theme_dark
+    }
 
 @Composable
 private fun NameRow(nameState: TextFieldState, modifier: Modifier = Modifier) {
@@ -258,6 +315,8 @@ private fun ProfileMainScreenPreview() {
         ProfileMainScreen(
             nameState = TextFieldState(stringResource(Res.string.profile_sample_name)),
             avatar = null,
+            theme = Theme.System,
+            onEditTheme = {},
             onNavigation = {},
             onEditAvatar = {},
             onExit = {},

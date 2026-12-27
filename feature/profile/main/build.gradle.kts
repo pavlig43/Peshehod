@@ -9,7 +9,9 @@ plugins {
 }
 
 commonMainDependencies {
+    api(projects.data.datastore)
     api(projects.feature.avatar)
     implementation(projects.theme)
+    implementation(projects.utils)
 }
 
