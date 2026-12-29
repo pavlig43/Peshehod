@@ -15,6 +15,9 @@
     <string name="profile_name">Name</string>
     <string name="profile_edit_name">Edit name</string>
     <string name="profile_edit_photo">Edit photo</string>
+    <string name="profile_choose_photo">Choose from gallery</string>
+    <string name="profile_take_photo">Take photo</string>
+    <string name="profile_delete_photo">Delete photo</string>
     <string name="profile_my_routes">My routes</string>
     <string name="profile_favourites">Favorites</string>
     <string name="profile_history">Hiking history</string>

@@ -14,5 +14,6 @@ commonMainDependencies {
     api(projects.feature.avatar)
     implementation(projects.theme)
     implementation(projects.utils)
+    implementation(libs.filekit.dialogs.compose)
 }
 

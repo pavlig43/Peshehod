@@ -15,6 +15,9 @@
     <string name="profile_name">Имя</string>
     <string name="profile_edit_name">Изменить имя</string>
     <string name="profile_edit_photo">Изменить фото</string>
+    <string name="profile_choose_photo">Выбрать из галереи</string>
+    <string name="profile_take_photo">Сделать фото</string>
+    <string name="profile_delete_photo">Удалить фото</string>
     <string name="profile_my_routes">Мои маршруты</string>
     <string name="profile_favourites">Избранное</string>
     <string name="profile_history">История прохождений</string>

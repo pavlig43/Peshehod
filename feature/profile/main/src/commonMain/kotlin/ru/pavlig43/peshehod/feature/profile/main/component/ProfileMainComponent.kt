@@ -22,8 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import ru.pavlig43.data.datastore.SettingsRepository
 import ru.pavlig43.data.datastore.Theme
-import ru.pavlig43.peshehod.feature.avatar.component.AvatarComponent
-import ru.pavlig43.peshehod.feature.avatar.component.AvatarComponentImpl
 import ru.pavlig43.peshehod.feature.avatar.data.AvatarRepository
 import ru.pavlig43.peshehod.feature.profile.main.component.ProfileMainComponent.Child
 import ru.pavlig43.peshehod.feature.profile.main.data.UserInfo
@@ -44,6 +42,10 @@ interface ProfileMainComponent {
 
     fun onEditAvatar()
 
+    fun upsertAvatar(file: PlatformFile)
+
+    fun deleteAvatar()
+
     fun onSaveName(name: String)
 
     fun onEditTheme()
@@ -63,8 +65,7 @@ interface ProfileMainComponent {
 @AssistedInject
 class ProfileMainComponentImpl(
     @Assisted componentContext: ComponentContext,
-    private val avatarFactory: AvatarComponentImpl.Factory,
-    avatarRepository: AvatarRepository,
+    private val avatarRepository: AvatarRepository,
     private val userInfoRepository: UserInfoRepository,
     private val settingsRepository: SettingsRepository,
     @Assisted private val userId: String?,
@@ -98,12 +99,7 @@ class ProfileMainComponentImpl(
     )
 
     private fun createMbsChild(config: MbsConfig, context: ComponentContext): MbsChild = when (config) {
-        is MbsConfig.Avatar -> MbsChild.Avatar(
-            avatarFactory.create(
-                componentContext = context,
-                userId = config.userId,
-            ),
-        )
+        MbsConfig.Avatar -> MbsChild.Avatar
         MbsConfig.Settings -> MbsChild.Setting
     }
 
@@ -112,7 +108,21 @@ class ProfileMainComponentImpl(
     }
 
     override fun onEditAvatar() {
-        userId?.let { mbsNavigation.activate(MbsConfig.Avatar(it)) }
+        mbsNavigation.activate(MbsConfig.Avatar)
+    }
+
+    override fun upsertAvatar(file: PlatformFile) {
+        coroutineScope.launch {
+            userId?.let { avatarRepository.savePhoto(it, file) }
+        }
+        onDismissMbs()
+    }
+
+    override fun deleteAvatar() {
+        coroutineScope.launch {
+            userId?.let { avatarRepository.deletePhoto(it) }
+        }
+        onDismissMbs()
     }
 
     override fun onSaveName(name: String) {
@@ -165,14 +175,14 @@ sealed interface Config {
 }
 
 sealed interface MbsChild {
-    data class Avatar(val component: AvatarComponent) : MbsChild
+    data object Avatar : MbsChild
     data object Setting : MbsChild
 }
 
 @Serializable
 sealed interface MbsConfig {
     @Serializable
-    data class Avatar(val userId: String) : MbsConfig
+    data object Avatar : MbsConfig
 
     @Serializable
     data object Settings : MbsConfig

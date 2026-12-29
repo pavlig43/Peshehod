@@ -12,8 +12,8 @@ interface AvatarDao {
     fun getPhotoFlow(userId: String): Flow<AvatarDto?>
 
     @Upsert
-    fun upsertAvatar(avatarDto: AvatarDto)
+    suspend fun upsertAvatar(avatarDto: AvatarDto)
 
     @Query("DELETE FROM avatar WHERE userId = :userId")
-    suspend fun deletePhoto(userId: String)
+    suspend fun deleteAvatar(userId: String)
 }
