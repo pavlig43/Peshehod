@@ -78,7 +78,7 @@ class ProfileMainComponentImpl(
     override val nameState = userId?.let { id ->
         userInfoRepository.getUserInfoFlow(id).map { it?.name.orEmpty() }
     }
-    override val avatar = userId?.let(avatarRepository::getPhotoFlow) ?: flowOf(null)
+    override val avatar = userId?.let(avatarRepository::getLocalAvatar) ?: flowOf(null)
     override val theme = settingsRepository.getTheme()
 
     private val navigation = StackNavigation<Config>()
@@ -113,14 +113,14 @@ class ProfileMainComponentImpl(
 
     override fun upsertAvatar(file: PlatformFile) {
         coroutineScope.launch {
-            userId?.let { avatarRepository.savePhoto(it, file) }
+            userId?.let { avatarRepository.saveLocalAvatar(it, file) }
         }
         onDismissMbs()
     }
 
     override fun deleteAvatar() {
         coroutineScope.launch {
-            userId?.let { avatarRepository.deletePhoto(it) }
+            userId?.let { avatarRepository.deleteLocalAvatar(it) }
         }
         onDismissMbs()
     }

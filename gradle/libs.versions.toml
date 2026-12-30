@@ -37,6 +37,7 @@ core = "1.7.0"
 supabase = "4.0.0-alpha-1"
 buildkonfig = "0.24.1"
 vkIdSdk = "2.7.3"
+workmanager = "3.5.2"
 jetbrainsKotlinJvm = "2.5.0"
 
 [libraries]
@@ -92,6 +93,8 @@ ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "k
 ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 maplibre-compose = { module = "org.maplibre.compose:maplibre-compose", version.ref = "maplibre" }
 vkIdSdk = { module = "com.vk.id:vkid", version.ref = "vkIdSdk" }
+workmanager = { module = "dev.brewkits:kmpworkmanager", version.ref = "workmanager" }
+kmpworker-testing = { module = "dev.brewkits:kmpworker-testing", version.ref = "workmanager" }
 
 maplibre-runtime-android = { module = "org.maplibre.compose:maplibre-compose-runtime-opengl-android", version.ref = "maplibre" }
 room-gradle-plugin = { module = "androidx.room:room-gradle-plugin", version.ref = "room" }

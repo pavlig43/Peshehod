@@ -8,6 +8,7 @@ import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.destroy
 import com.arkivanov.essenty.lifecycle.resume
+import dev.brewkits.kmpworkmanager.testing.FakeBackgroundTaskScheduler
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createGraphFactory
@@ -23,6 +24,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import ru.pavlig43.data.datastore.SettingsRepository
 import ru.pavlig43.peshehod.composeapp.RootComponent.Child
+import ru.pavlig43.peshehod.composeapp.sync.SyncRequester
 import ru.pavlig43.peshehod.data.network.MessageManager
 import ru.pavlig43.peshehod.data.network.SessionError
 import ru.pavlig43.peshehod.data.network.SessionRepository
@@ -49,6 +51,9 @@ internal interface NavigationGraph {
     }
 
     @Provides
+    fun syncRequester(): SyncRequester = SyncRequester(FakeBackgroundTaskScheduler())
+
+    @Provides
     fun settingsRepository(): SettingsRepository = SettingsRepository(
         object : DataStore<Preferences> {
             override val data = flowOf(emptyPreferences())
@@ -65,9 +70,9 @@ internal interface NavigationGraph {
 
     @Provides
     fun avatarRepository(): AvatarRepository = object : AvatarRepository {
-        override fun getPhotoFlow(userId: String) = flowOf<PlatformFile?>(null)
-        override suspend fun savePhoto(userId: String, file: PlatformFile) = error("Unexpected avatar change")
-        override suspend fun deletePhoto(userId: String) = error("Unexpected avatar deletion")
+        override fun getLocalAvatar(userId: String) = flowOf<PlatformFile?>(null)
+        override suspend fun saveLocalAvatar(userId: String, file: PlatformFile) = error("Unexpected avatar change")
+        override suspend fun deleteLocalAvatar(userId: String) = error("Unexpected avatar deletion")
     }
 
     @Provides

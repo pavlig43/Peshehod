@@ -6,6 +6,8 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.supabase.SupabaseClient
+import ru.pavlig43.peshehod.data.network.AvatarRemoteDataSource
+import ru.pavlig43.peshehod.data.network.AvatarRemoteDataSourceImpl
 import ru.pavlig43.peshehod.data.network.MessageManager
 import ru.pavlig43.peshehod.data.network.NetworkConfig
 import ru.pavlig43.peshehod.data.network.SessionRepository
@@ -27,4 +29,8 @@ object NetworkProvider {
     @Provides
     @SingleIn(AppScope::class)
     fun provideSessionRepository(client: SupabaseClient): SessionRepository = SessionRepositoryImpl(client)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideAvatarRemoteDataSource(client: SupabaseClient): AvatarRemoteDataSource = AvatarRemoteDataSourceImpl(client)
 }

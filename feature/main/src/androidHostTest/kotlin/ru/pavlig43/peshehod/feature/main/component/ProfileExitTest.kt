@@ -56,9 +56,9 @@ internal interface ProfileGraph {
 
     @Provides
     fun avatarRepository(): AvatarRepository = object : AvatarRepository {
-        override fun getPhotoFlow(userId: String) = flowOf<PlatformFile?>(null)
-        override suspend fun savePhoto(userId: String, file: PlatformFile) = error("Unexpected avatar change")
-        override suspend fun deletePhoto(userId: String) = error("Unexpected avatar deletion")
+        override fun getLocalAvatar(userId: String) = flowOf<PlatformFile?>(null)
+        override suspend fun saveLocalAvatar(userId: String, file: PlatformFile) = error("Unexpected avatar change")
+        override suspend fun deleteLocalAvatar(userId: String) = error("Unexpected avatar deletion")
     }
 }
 

@@ -30,6 +30,7 @@ commonMainDependencies {
     api(libs.supabase.compose.auth)
     implementation(projects.utils)
     implementation(projects.data.datastore)
+    implementation(libs.workmanager)
 }
 
 buildkonfig {
@@ -57,6 +58,7 @@ kotlin {
     }
     sourceSets.named("androidHostTest") {
         dependencies {
+            implementation(libs.kmpworker.testing)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }

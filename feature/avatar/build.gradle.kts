@@ -11,4 +11,6 @@ commonMainDependencies {
     api(libs.filekit.core)
     implementation(libs.coil.compose)
     implementation(projects.data.database)
+    implementation(projects.data.network)
+    implementation(libs.workmanager)
 }

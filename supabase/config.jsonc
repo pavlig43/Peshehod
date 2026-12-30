@@ -54,7 +54,7 @@
     }
   },
   "realtime": { "enabled": false },
-  "storage": { "enabled": false },
+  "storage": { "enabled": true },
   "edge_runtime": { "enabled": true },
   "analytics": { "enabled": false },
   "functions": {

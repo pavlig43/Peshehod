@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import ru.pavlig43.data.datastore.SettingsRepository
 import ru.pavlig43.data.datastore.Theme
+import ru.pavlig43.peshehod.composeapp.sync.SyncRequester
 import ru.pavlig43.peshehod.data.network.AppMessage
 import ru.pavlig43.peshehod.data.network.MessageManager
 import ru.pavlig43.peshehod.data.network.SessionRepository
@@ -49,6 +50,7 @@ class DefaultRootComponent(
     private val mainFactory: MainComponentImpl.Factory,
     private val authFactory: AuthComponentImpl.Factory,
     private val sessionRepository: SessionRepository,
+    private val syncRequester: SyncRequester,
     private val messageManager: MessageManager,
     settingsRepository: SettingsRepository,
 ) : RootComponent,
@@ -93,14 +95,21 @@ class DefaultRootComponent(
                     SessionState.Initializing -> navigation.replaceAll(Config.Splash)
 
                     SessionState.NotAuthenticated -> {
+                        syncRequester.cancelPeriodicSync()
                         if (childStack.value.active.instance == RootComponent.Child.Splash) {
                             navigation.replaceAll(Config.Auth)
                         }
                     }
 
-                    SessionState.Authenticated,
-                    SessionState.RefreshFailure,
-                    -> navigation.replaceAll(Config.Main)
+                    SessionState.Authenticated -> {
+                        navigation.replaceAll(Config.Main)
+                        sessionRepository.userId?.let { userId ->
+                            syncRequester.periodicSync()
+                            syncRequester.fullSync(userId)
+                        }
+                    }
+
+                    SessionState.RefreshFailure -> navigation.replaceAll(Config.Main)
                 }
             }
         }

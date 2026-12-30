@@ -7,11 +7,11 @@ import androidx.room.PrimaryKey
 data class AvatarDto(
     @PrimaryKey
     val userId: String,
-    val photoId: String,
-    val syncStatus: PhotoSyncStatus,
+    val avatarId: String,
+    val syncStatus: AvatarSyncStatus,
 )
 
-enum class PhotoSyncStatus {
+enum class AvatarSyncStatus {
     PENDING_UPLOAD,
     SYNCED,
     PENDING_DELETE,
