@@ -1,6 +1,6 @@
 package ru.pavlig43.peshehod.composeapp.sync
 
-import dev.brewkits.kmpworkmanager.background.domain.AndroidWorker
+import dev.brewkits.kmpworkmanager.background.domain.Worker
 import dev.brewkits.kmpworkmanager.background.domain.WorkerEnvironment
 import dev.brewkits.kmpworkmanager.background.domain.WorkerResult
 import dev.zacsweers.metro.Inject
@@ -10,11 +10,13 @@ import ru.pavlig43.peshehod.data.network.SessionRepository
 import ru.pavlig43.peshehod.data.network.SessionState
 import ru.pavlig43.peshehod.data.network.SyncableResult
 
+expect interface PlatformWorker : Worker
+
 @Inject
 class SyncWorker(
     private val globalSync: GlobalSync,
     private val sessionRepository: SessionRepository,
-) : AndroidWorker {
+) : PlatformWorker {
 
     override suspend fun doWork(
         input: String?,

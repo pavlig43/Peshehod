@@ -240,7 +240,7 @@
 				INFOPLIST_FILE = iosApp/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				MARKETING_VERSION = 0.1.0;
-				OTHER_LDFLAGS = ("$(inherited)", "-framework", Shared, "-lc++", "-lz", "-framework", CoreFoundation, "-framework", CoreGraphics, "-framework", CoreText, "-framework", Foundation, "-framework", ImageIO, "-framework", Metal, "-framework", QuartzCore);
+				OTHER_LDFLAGS = ("$(inherited)", "-framework", Shared, "-lc++", "-lz", "-framework", BackgroundTasks, "-framework", CoreFoundation, "-framework", CoreGraphics, "-framework", CoreText, "-framework", Foundation, "-framework", ImageIO, "-framework", Metal, "-framework", Network, "-framework", QuartzCore, "-framework", UserNotifications);
 				PRODUCT_BUNDLE_IDENTIFIER = ru.pavlig43.peshehod;
 				PRODUCT_NAME = Peshehod;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -261,7 +261,7 @@
 				INFOPLIST_FILE = iosApp/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				MARKETING_VERSION = 0.1.0;
-				OTHER_LDFLAGS = ("$(inherited)", "-framework", Shared, "-lc++", "-lz", "-framework", CoreFoundation, "-framework", CoreGraphics, "-framework", CoreText, "-framework", Foundation, "-framework", ImageIO, "-framework", Metal, "-framework", QuartzCore);
+				OTHER_LDFLAGS = ("$(inherited)", "-framework", Shared, "-lc++", "-lz", "-framework", BackgroundTasks, "-framework", CoreFoundation, "-framework", CoreGraphics, "-framework", CoreText, "-framework", Foundation, "-framework", ImageIO, "-framework", Metal, "-framework", Network, "-framework", QuartzCore, "-framework", UserNotifications);
 				PRODUCT_BUNDLE_IDENTIFIER = ru.pavlig43.peshehod;
 				PRODUCT_NAME = Peshehod;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
